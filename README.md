@@ -133,8 +133,10 @@ The installer is made with `jpackage` and WiX Toolset 3.14 (brief §4.4). Two wa
 
 1. **On GitHub (automatic):** the workflow
    [.github/workflows/windows-installer.yml](.github/workflows/windows-installer.yml)
-   runs on a Windows machine. Pushing a tag `v1.0.0` builds `FunnyAlbum-1.0.0.exe`
-   and attaches it to the GitHub Release.
+   runs on a Windows machine. Publishing the GitHub Release `v1.0.0`
+   (Releases → Draft a new release → tag `v1.0.0` → Publish) builds `FunnyAlbum-1.0.0.exe`
+   and attaches it to that release. It can also be started by hand (Actions → Run workflow);
+   then the `.exe` is in the run's artifacts.
 2. **On your own Windows PC:** install JDK 25 and WiX 3.14 (bin folder in PATH), then run
    `build-installer.cmd`. The result is `dist\FunnyAlbum-1.0.0.exe`.
 
@@ -154,5 +156,6 @@ The installer adds a desktop shortcut and a Start-menu entry and bundles its own
 
 - AI Use Log: [AI_LOG.md](AI_LOG.md)
 - User guide (PDF): [docs/FunnyAlbum-User-Guide.pdf](docs/FunnyAlbum-User-Guide.pdf)
+- Presentation slides (PDF): [docs/FunnyAlbum-Slides.pdf](docs/FunnyAlbum-Slides.pdf)
 - Screencast plan: [docs/screencast-plan.md](docs/screencast-plan.md)
 - Screencast video: _link added after recording_

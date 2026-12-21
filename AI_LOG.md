@@ -168,7 +168,8 @@ all scenes with mini games, scores in the database, report, backup, installer, d
   and attaches the `.exe` to the release.
 
 **How I checked it:**
-- The workflow log shows the tests, the jar and jpackage finishing; the `.exe` is in the release.
+- The workflow log shows the tests (38 passed on Windows), the jar and jpackage finishing;
+  the `.exe` is in the run's artifacts and is attached to the release when it is published.
 - _(to do on my Windows PC: install, create an account, close, reopen, uninstall)_
 
 **AI mistakes found:**
