@@ -147,9 +147,7 @@ public class SceneController implements SceneHost {
                 double dt = last == 0 ? 0 : Math.min((now - last) / 1e9, 0.05);
                 last = now;
                 if (!paused) {
-                    if (lines == null) {
-                        game.update(dt);
-                    }
+                    game.update(dt);           // animations go on while a dialog line is shown
                     typeLetters(dt);
                 }
                 g.setImageSmoothing(false);
@@ -311,6 +309,11 @@ public class SceneController implements SceneHost {
     }
 
     @Override
+    public void showError(String text, Throwable cause) {
+        Dialogs.error(text, cause);
+    }
+
+    @Override
     public Window getWindow() {
         return root.getScene().getWindow();
     }
@@ -347,6 +350,10 @@ public class SceneController implements SceneHost {
             resultButtons.getChildren().add(button("Итоги", () -> open("summary.fxml")));
         }
         resultButtons.getChildren().add(button("Сыграть ещё", () -> play(code, storyMode)));
+        for (Button extra : game.getResultButtons()) {
+            extra.getStyleClass().add("secondary");
+            resultButtons.getChildren().add(extra);
+        }
         resultButtons.getChildren().add(button("Все сцены", () -> open("scenes.fxml")));
         resultButtons.getChildren().getFirst().getStyleClass().remove("secondary");
     }
