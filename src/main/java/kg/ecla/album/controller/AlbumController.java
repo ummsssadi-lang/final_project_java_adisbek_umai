@@ -2,9 +2,7 @@ package kg.ecla.album.controller;
 
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -16,6 +14,7 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import kg.ecla.album.App;
 import kg.ecla.album.db.MemoryDao;
+import kg.ecla.album.game.Place;
 import kg.ecla.album.model.Memory;
 import kg.ecla.album.security.Session;
 
@@ -30,7 +29,11 @@ import java.util.Optional;
  */
 public class AlbumController {
 
+    /** First item of the filter: show the memories of every building. */
+    private static final String ALL_PLACES = "Все места";
+
     @FXML private TextField searchField;
+    @FXML private ComboBox<String> placeFilter;
     @FXML private FlowPane cardsPane;
     @FXML private TableView<Memory> memoryTable;
     @FXML private TableColumn<Memory, String> titleColumn;
@@ -38,6 +41,7 @@ public class AlbumController {
     @FXML private TableColumn<Memory, String> placeColumn;
     @FXML private TableColumn<Memory, String> dateColumn;
     @FXML private TableColumn<Memory, Integer> funnyColumn;
+    @FXML private TableColumn<Memory, Integer> bestColumn;
     @FXML private Label statusLabel;
 
     private MemoryDao memoryDao;
@@ -51,6 +55,13 @@ public class AlbumController {
         placeColumn.setCellValueFactory(new PropertyValueFactory<>("placeTitle"));
         dateColumn.setCellValueFactory(new PropertyValueFactory<>("happenedOn"));
         funnyColumn.setCellValueFactory(new PropertyValueFactory<>("funnyLevel"));
+        bestColumn.setCellValueFactory(new PropertyValueFactory<>("bestScore"));
+        placeFilter.getItems().add(ALL_PLACES);
+        for (Place p : Place.values()) {
+            placeFilter.getItems().add(p.getTitle());
+        }
+        placeFilter.setValue(ALL_PLACES);
+        placeFilter.valueProperty().addListener((obs, oldValue, newValue) -> refresh());
         memoryTable.setRowFactory(table -> {
             var row = new javafx.scene.control.TableRow<Memory>();
             row.setOnMouseClicked(e -> {
@@ -73,13 +84,19 @@ public class AlbumController {
             List<Memory> memories = text.isEmpty()
                     ? memoryDao.findAll(userId)
                     : memoryDao.search(userId, text);
+            String building = placeFilter.getValue();
+            if (!ALL_PLACES.equals(building)) {
+                memories = memories.stream()
+                        .filter(m -> m.getPlace().getBuilding().getTitle().equals(building))
+                        .toList();
+            }
             memoryTable.setItems(FXCollections.observableArrayList(memories));
             cardsPane.getChildren().clear();
             for (Memory m : memories) {
                 cardsPane.getChildren().add(makeCard(m));
             }
         } catch (Exception e) {
-            showError("Не удалось загрузить альбом.");
+            Dialogs.error("Не удалось загрузить альбом.", e);
         }
     }
 
@@ -99,6 +116,12 @@ public class AlbumController {
         Label funny = new Label("Смешно: " + m.getFunnyLevel() + "/10");
         funny.getStyleClass().add("field-label");
         VBox card = new VBox(6, picture, title, info, funny);
+        if (m.hasScene()) {
+            String best = m.getBestScore() == null ? "" : " · рекорд " + m.getBestScore();
+            Label scene = new Label("Сцена " + m.getSceneCode().getNumber() + best);
+            scene.getStyleClass().add("scene-badge");
+            card.getChildren().add(scene);
+        }
         card.getStyleClass().add("card");
         card.setOnMouseClicked(e -> openScene(m));
         return card;
@@ -137,13 +160,9 @@ public class AlbumController {
             showError("Сначала выбери момент в таблице.");
             return;
         }
-        ButtonType yes = new ButtonType("Да, удалить", ButtonBar.ButtonData.YES);
-        ButtonType no = new ButtonType("Нет", ButtonBar.ButtonData.NO);
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
-                "Удалить «" + selected.getTitle() + "»? Рекорды этого момента тоже удалятся.", yes, no);
-        confirm.setHeaderText("Удаление");
-        confirm.getDialogPane().getStylesheets().add(App.class.getResource("pixel.css").toExternalForm());
-        if (confirm.showAndWait().orElse(no) == yes) {
+        boolean yes = Dialogs.confirm("Удаление", "Удалить момент «" + selected.getTitle()
+                + "»? Очки его мини-игр тоже удалятся.", "Да, удалить");
+        if (yes) {
             save(() -> memoryDao.delete(selected.getId(), selected.getUserId()), "Момент удалён.");
         }
     }
@@ -160,7 +179,7 @@ public class AlbumController {
             refresh();
             showInfo(doneMessage);
         } catch (Exception e) {
-            showError("Не удалось сохранить. Попробуй ещё раз.");
+            Dialogs.error("Не удалось сохранить, попробуйте ещё раз.", e);
         }
     }
 

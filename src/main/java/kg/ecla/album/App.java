@@ -1,11 +1,13 @@
 package kg.ecla.album;
 
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import kg.ecla.album.controller.Dialogs;
 import kg.ecla.album.db.Database;
 import kg.ecla.album.db.UserDao;
 import kg.ecla.album.security.Session;
@@ -27,7 +29,11 @@ public class App extends Application {
         // pixel font for the whole app (Press Start 2P, SIL Open Font License)
         Font.loadFont(App.class.getResourceAsStream("fonts/PressStart2P-Regular.ttf"), 11);
         stage = primaryStage;
-        stage.setTitle("Альбом наших приколов");
+        // any unexpected error shows a friendly window instead of closing the app
+        // (runLater: the window is shown after the current event, never in the middle of drawing)
+        Thread.currentThread().setUncaughtExceptionHandler((thread, error) -> Platform.runLater(() ->
+                Dialogs.error("Что-то пошло не так. Попробуйте ещё раз.", error)));
+        stage.setTitle("FunnyAlbum — Общага и Лицей: воспоминания Уми и Дони");
         stage.setMinWidth(800);
         stage.setMinHeight(560);
         // first run (no account yet) -> create account, otherwise -> login

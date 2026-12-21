@@ -190,3 +190,8 @@
 .menu-item:focused {
     -fx-background-color: #ef476f;
 }
+
+.scene-badge {
+    -fx-text-fill: #ffd166;
+    -fx-font-size: 9px;
+}
