@@ -7,7 +7,7 @@ package kg.ecla.album.game;
 public enum Place {
     LYCEUM("Лицей", 85),
     DORM("Общага", 230),
-    MALL("Азия Молл", 385);
+    MALL("Азия Молл", 386);
 
     private final String title;
     private final int doorX;

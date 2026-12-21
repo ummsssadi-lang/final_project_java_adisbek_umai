@@ -112,16 +112,29 @@ windows(196, 48, 276, 132, 5, 6, lit=.65, ww=6, wh=7)
 sign("ОБЩАГА", 230, 15, (60, 56, 110))
 door(230); doors["DORM"] = 230
 
-# ---- 3. Mall: glass front with a big glowing sign
-building(310, 460, 64, (70, 84, 110), (54, 64, 88), (48, 56, 78))
-d.rectangle((316, 96, 454, 132), fill=(96, 140, 170))
-for x in range(316, 455, 12):
-    d.line((x, 96, x, 132), fill=(60, 84, 110))
-for _ in range(25):                        # people silhouettes / shop lights behind the glass
-    x = rnd.randrange(318, 452)
-    d.rectangle((x, 112, x + 2, 131), fill=(255, 214, 150) if rnd.random() < .5 else (240, 140, 170))
-sign("АЗИЯ МОЛЛ", 385, 70, (170, 40, 90))
-door(385, (190, 230, 255)); doors["MALL"] = 385
+# ---- 3. Asia Mall: wide white facade with a teal pattern and a big colorful mural
+d.rectangle((306, 58, 466, GROUND), fill=(236, 240, 244))
+d.rectangle((462, 58, 466, GROUND), fill=(196, 204, 212))
+for x in range(306, 466, 8):                                     # teal geometric pattern
+    for y in range(62, 128, 8):
+        if (x // 8 + y // 8) % 2 == 0:
+            d.polygon([(x, y + 4), (x + 4, y), (x + 8, y + 4), (x + 4, y + 8)], fill=(60, 170, 170))
+# mural in the middle: sun, red and blue waves, mountains
+d.rectangle((336, 66, 436, 124), fill=(250, 200, 80))
+d.ellipse((346, 70, 370, 94), fill=(250, 130, 40))
+d.polygon([(336, 124), (336, 96), (372, 80), (396, 100), (436, 76), (436, 124)], fill=(220, 50, 60))
+d.polygon([(336, 124), (360, 104), (390, 116), (420, 98), (436, 106), (436, 124)], fill=(40, 120, 200))
+d.polygon([(380, 66), (400, 66), (408, 90), (372, 90)], fill=(170, 30, 50))          # figure with a red hat
+d.ellipse((382, 74, 398, 92), fill=(250, 214, 180))
+d.rectangle((376, 92, 404, 124), fill=(240, 240, 240))
+# white zigzag roof line, like the mountains on the real facade
+d.polygon([(306, 58), (330, 46), (352, 58), (386, 40), (420, 58), (444, 48), (466, 58)], fill=(244, 246, 250))
+d.line((306, 58, 466, 58), fill=(200, 206, 214))
+d.rectangle((316, 128, 456, 136), fill=(60, 70, 90))                               # shop windows
+for x in range(320, 456, 14):
+    d.rectangle((x, 129, x + 9, 135), fill=(255, 214, 150))
+sign("АЗИЯ МОЛЛ", 386, 30, (40, 140, 150))
+door(386, (190, 230, 255)); doors["MALL"] = 386
 
 # ---- street lamps with a warm cone of light
 glow = Image.new("RGBA", (W, H))
