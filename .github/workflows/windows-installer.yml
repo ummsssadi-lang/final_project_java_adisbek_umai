@@ -1,13 +1,16 @@
 # Builds the Windows installer FunnyAlbum-1.0.0.exe with jpackage + WiX 3.14
 # (the steps of brief §4.4) on a Windows machine of GitHub.
 # - Run it by hand: Actions > Windows installer > Run workflow (the .exe is in the run's artifacts).
-# - Push a tag v* (e.g. v1.0.0): the .exe is also attached to a GitHub Release with that tag.
+# - Publish a release on GitHub (Releases > Draft a new release > tag v1.0.0 > Publish),
+#   or push a tag v*: about 5 minutes later the .exe is attached to that release.
 name: Windows installer
 
 on:
   workflow_dispatch:
   push:
     tags: ['v*']
+  release:
+    types: [published]
 
 permissions:
   contents: write
