@@ -1,10 +1,14 @@
 package kg.ecla.album.db;
 
+import kg.ecla.album.model.Memory;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
@@ -61,7 +65,8 @@ public class Database {
                         happened_on TEXT NOT NULL,     -- YYYY-MM-DD
                         funny_level INTEGER NOT NULL CHECK (funny_level BETWEEN 1 AND 10),
                         story       TEXT NOT NULL,     -- AES-GCM encrypted, Base64
-                        secret_note TEXT NOT NULL      -- AES-GCM encrypted, Base64 (may hold "")
+                        secret_note TEXT NOT NULL,     -- AES-GCM encrypted, Base64 (may hold "")
+                        scene_code  TEXT               -- story scene (SMETANA..BROWS), NULL for own memories
                     )""");
             st.execute("""
                     CREATE TABLE IF NOT EXISTS game_score (
@@ -71,6 +76,35 @@ public class Database {
                         score     INTEGER NOT NULL CHECK (score >= 0),
                         played_on TEXT NOT NULL        -- YYYY-MM-DD
                     )""");
+            addSceneCodeColumn(conn);
+        }
+    }
+
+    /**
+     * Databases made by the first versions of the app have no scene_code column.
+     * We add it once and mark the six story memories by their titles.
+     */
+    private static void addSceneCodeColumn(Connection conn) throws SQLException {
+        boolean exists = false;
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery("PRAGMA table_info(memory)")) {
+            while (rs.next()) {
+                exists |= rs.getString("name").equals("scene_code");
+            }
+        }
+        if (exists) {
+            return;
+        }
+        try (Statement st = conn.createStatement()) {
+            st.execute("ALTER TABLE memory ADD COLUMN scene_code TEXT");
+        }
+        String sql = "UPDATE memory SET scene_code = ? WHERE title = ? AND scene_code IS NULL";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (Memory m : StarterMemories.forUser(0)) {
+                ps.setString(1, m.getSceneCode().name());
+                ps.setString(2, m.getTitle());
+                ps.executeUpdate();
+            }
         }
     }
 }

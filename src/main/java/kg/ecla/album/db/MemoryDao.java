@@ -2,6 +2,7 @@ package kg.ecla.album.db;
 
 import kg.ecla.album.model.Location;
 import kg.ecla.album.model.Memory;
+import kg.ecla.album.model.SceneCode;
 import kg.ecla.album.security.Crypto;
 
 import java.security.GeneralSecurityException;
@@ -20,8 +21,10 @@ import java.util.List;
  */
 public class MemoryDao {
 
+    /** The best mini game score is read with a sub-query, so the table can show it. */
     private static final String COLUMNS =
-            "id, user_id, title, category, place, happened_on, funny_level, story, secret_note";
+            "id, user_id, title, category, place, happened_on, funny_level, story, secret_note, scene_code, "
+            + "(SELECT MAX(g.score) FROM game_score g WHERE g.memory_id = memory.id) AS best_score";
 
     private final Crypto crypto;
 
@@ -39,7 +42,10 @@ public class MemoryDao {
         }
     }
 
-    /** Search by title or category (these columns are not encrypted, so SQL can search them). */
+    /**
+     * Search by title or category. These columns are not encrypted, so SQL can search them;
+     * the encrypted story cannot be searched with LIKE.
+     */
     public List<Memory> search(int userId, String text) throws SQLException, GeneralSecurityException {
         String sql = "SELECT " + COLUMNS + " FROM memory WHERE user_id = ? "
                 + "AND (title LIKE ? OR category LIKE ?) ORDER BY happened_on";
@@ -51,6 +57,32 @@ public class MemoryDao {
             ps.setString(3, pattern);
             return readAll(ps);
         }
+    }
+
+    /** The story memory of a scene, or null if the user deleted it. */
+    public Memory findByScene(int userId, SceneCode code) throws SQLException, GeneralSecurityException {
+        String sql = "SELECT " + COLUMNS + " FROM memory WHERE user_id = ? AND scene_code = ? "
+                + "ORDER BY id LIMIT 1";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            ps.setString(2, code.name());
+            List<Memory> found = readAll(ps);
+            return found.isEmpty() ? null : found.get(0);
+        }
+    }
+
+    /**
+     * The story memory of a scene. If the user deleted it, it is created again,
+     * because the scores of the mini game must belong to a memory.
+     */
+    public Memory findOrCreateStory(int userId, SceneCode code) throws SQLException, GeneralSecurityException {
+        Memory memory = findByScene(userId, code);
+        if (memory == null) {
+            memory = StarterMemories.forScene(userId, code);
+            insert(memory);
+        }
+        return memory;
     }
 
     /** Report: the 5 funniest memories. */
@@ -67,11 +99,12 @@ public class MemoryDao {
     /** Saves a new memory and puts the new id into it. */
     public void insert(Memory m) throws SQLException, GeneralSecurityException {
         String sql = "INSERT INTO memory (user_id, title, category, place, happened_on, funny_level, "
-                + "story, secret_note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                + "story, secret_note, scene_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, m.getUserId());
             fillCommon(ps, m, 2);
+            ps.setString(9, m.hasScene() ? m.getSceneCode().name() : null);
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) {
@@ -120,11 +153,16 @@ public class MemoryDao {
         List<Memory> list = new ArrayList<>();
         try (ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                list.add(new Memory(rs.getInt("id"), rs.getInt("user_id"), rs.getString("title"),
+                Memory m = new Memory(rs.getInt("id"), rs.getInt("user_id"), rs.getString("title"),
                         rs.getString("category"), Location.valueOf(rs.getString("place")),
                         rs.getString("happened_on"), rs.getInt("funny_level"),
                         crypto.decrypt(rs.getString("story")),                  // decrypted
-                        crypto.decrypt(rs.getString("secret_note"))));          // decrypted
+                        crypto.decrypt(rs.getString("secret_note")));           // decrypted
+                String scene = rs.getString("scene_code");
+                m.setSceneCode(scene == null ? null : SceneCode.valueOf(scene));
+                int best = rs.getInt("best_score");
+                m.setBestScore(rs.wasNull() ? null : best);
+                list.add(m);
             }
         }
         return list;

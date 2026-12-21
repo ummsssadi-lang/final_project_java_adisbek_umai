@@ -10,13 +10,15 @@ public class Memory {
 
     private int id;
     private int userId;
-    private String title;        // short name, e.g. "The burnt pizza"
-    private String category;     // e.g. "School", "Trip", "Party"
+    private String title;        // short name, e.g. "Девочки, есть сметана?"
+    private String category;     // e.g. "Общага", "Учёба"
     private Location place;      // where it happened (has its own picture)
     private String happenedOn;   // date as text YYYY-MM-DD
     private int funnyLevel;      // 1..10, how funny it was
     private String story;        // what happened (encrypted in DB)
     private String secretNote;   // private note (encrypted in DB)
+    private SceneCode sceneCode; // story scene of this memory, null for the user's own memories
+    private Integer bestScore;   // best mini game score (read with a sub-query), null = never played
 
     public Memory(int id, int userId, String title, String category, Location place, String happenedOn,
                   int funnyLevel, String story, String secretNote) {
@@ -50,6 +52,12 @@ public class Memory {
     public void setStory(String story) { this.story = story; }
     public String getSecretNote() { return secretNote; }
     public void setSecretNote(String secretNote) { this.secretNote = secretNote; }
+
+    public SceneCode getSceneCode() { return sceneCode; }
+    public void setSceneCode(SceneCode sceneCode) { this.sceneCode = sceneCode; }
+    public boolean hasScene() { return sceneCode != null; }
+    public Integer getBestScore() { return bestScore; }
+    public void setBestScore(Integer bestScore) { this.bestScore = bestScore; }
 
     @Override
     public String toString() {

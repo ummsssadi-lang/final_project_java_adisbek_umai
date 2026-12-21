@@ -9,7 +9,7 @@ public class GameScore {
 
     private int id;
     private int memoryId;
-    private String gameName;   // "Quiz", "Guess the date", "Clicker"
+    private String gameName;   // e.g. "Спрячь Доню" (see SceneCode.getGameName)
     private int score;
     private String playedOn;   // date as text YYYY-MM-DD
 

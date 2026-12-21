@@ -2,6 +2,7 @@ package kg.ecla.album.db;
 
 import kg.ecla.album.model.Location;
 import kg.ecla.album.model.Memory;
+import kg.ecla.album.model.SceneCode;
 
 import java.util.List;
 
@@ -15,7 +16,23 @@ public final class StarterMemories {
     private StarterMemories() {
     }
 
+    /** The six story memories, each marked with the code of its scene. */
     public static List<Memory> forUser(int userId) {
+        List<Memory> list = texts(userId);
+        SceneCode[] codes = SceneCode.values();
+        for (int i = 0; i < list.size(); i++) {
+            list.get(i).setSceneCode(codes[i]);
+        }
+        return list;
+    }
+
+    /** A fresh copy of the story memory of one scene. */
+    public static Memory forScene(int userId, SceneCode code) {
+        return forUser(userId).get(code.ordinal());
+    }
+
+    /** The memories in story order (the same order as SceneCode). */
+    private static List<Memory> texts(int userId) {
         return List.of(
                 new Memory(0, userId, "Девочки, есть сметана?", "Общага", Location.DORM_ROOM,
                         "2019-09-05", 10,
