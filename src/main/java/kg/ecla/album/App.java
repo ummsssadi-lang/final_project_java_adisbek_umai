@@ -5,6 +5,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import kg.ecla.album.controller.Dialogs;
@@ -33,6 +34,7 @@ public class App extends Application {
         // (runLater: the window is shown after the current event, never in the middle of drawing)
         Thread.currentThread().setUncaughtExceptionHandler((thread, error) -> Platform.runLater(() ->
                 Dialogs.error("Что-то пошло не так. Попробуйте ещё раз.", error)));
+        stage.getIcons().add(new Image(App.class.getResourceAsStream("app-icon.png")));
         stage.setTitle("FunnyAlbum — Общага и Лицей: воспоминания Уми и Дони");
         stage.setMinWidth(800);
         stage.setMinHeight(560);
