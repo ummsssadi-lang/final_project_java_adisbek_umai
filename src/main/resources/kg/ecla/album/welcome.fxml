@@ -17,13 +17,13 @@
     <Label text="Альбом наших приколов" styleClass="title"/>
     <HBox styleClass="portrait-frame" alignment="BOTTOM_CENTER" spacing="24" maxWidth="-Infinity">
         <VBox alignment="CENTER" spacing="8">
-            <ImageView fitHeight="336" preserveRatio="true" smooth="false">
+            <ImageView fitHeight="384" preserveRatio="true" smooth="false">
                 <Image url="@sprites/donya.png"/>
             </ImageView>
             <Label text="Доня" styleClass="name-tag"/>
         </VBox>
         <VBox alignment="CENTER" spacing="8">
-            <ImageView fitHeight="336" preserveRatio="true" smooth="false">
+            <ImageView fitHeight="384" preserveRatio="true" smooth="false">
                 <Image url="@sprites/umi.png"/>
             </ImageView>
             <Label text="Уми" styleClass="name-tag"/>
