@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+
+<!-- Form to add or edit one memory. It is shown inside a Dialog. -->
+<GridPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+          fx:controller="kg.ecla.album.controller.MemoryFormController"
+          hgap="12" vgap="10" styleClass="form">
+    <Label text="Название" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+    <TextField fx:id="titleField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+    <Label text="Категория" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+    <ComboBox fx:id="categoryBox" editable="true" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+    <Label text="Место" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+    <ComboBox fx:id="placeBox" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+    <Label text="Дата" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+    <DatePicker fx:id="datePicker" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+    <Label text="Смешно (1–10)" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+    <Spinner fx:id="funnySpinner" min="1" max="10" initialValue="5" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+    <Label text="История (шифр)" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+    <TextArea fx:id="storyArea" wrapText="true" prefRowCount="5" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+    <Label text="Секрет (шифр)" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+    <TextArea fx:id="noteArea" wrapText="true" prefRowCount="2" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+    <Label fx:id="errorLabel" styleClass="error" maxWidth="520" wrapText="true"
+           GridPane.rowIndex="7" GridPane.columnIndex="0" GridPane.columnSpan="2"/>
+</GridPane>
