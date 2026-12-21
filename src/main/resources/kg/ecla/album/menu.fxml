@@ -11,9 +11,8 @@
       stylesheets="@pixel.css" alignment="CENTER" spacing="18">
     <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
     <Label fx:id="helloLabel" styleClass="title"/>
-    <Button text="Альбом моментов" prefWidth="320" disable="true"/>
+    <Button text="Альбом моментов" prefWidth="320" onAction="#onAlbum"/>
     <Button text="Прогулка по городу" prefWidth="320" onAction="#onWalk"/>
     <Button text="Отчёт и рекорды" prefWidth="320" disable="true"/>
     <Button text="Выйти" prefWidth="320" styleClass="secondary" onAction="#onLogout"/>
-    <Label text="Альбом и отчёт появятся на следующем шаге" styleClass="field-label"/>
 </VBox>

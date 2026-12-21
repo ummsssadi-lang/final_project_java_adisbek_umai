@@ -39,8 +39,9 @@ public class App extends Application {
      * Replaces the content of the window with another FXML screen.
      *
      * @param fxmlName file name inside resources/kg/ecla/album, e.g. "login.fxml"
+     * @return the controller of the new screen, so the caller can pass data to it
      */
-    public static void showScreen(String fxmlName) throws IOException {
+    public static <T> T showScreen(String fxmlName) throws IOException {
         // every screen except login and setup needs a logged-in user
         boolean open = fxmlName.equals("login.fxml") || fxmlName.equals("setup.fxml");
         if (!open && !Session.isLoggedIn()) {
@@ -53,6 +54,7 @@ public class App extends Application {
         } else {
             stage.getScene().setRoot(root);
         }
+        return loader.getController();
     }
 
     public static void main(String[] args) {

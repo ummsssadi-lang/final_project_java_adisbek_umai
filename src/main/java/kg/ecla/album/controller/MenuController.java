@@ -21,6 +21,11 @@ public class MenuController {
     }
 
     @FXML
+    private void onAlbum() throws IOException {
+        App.showScreen("album.fxml");
+    }
+
+    @FXML
     private void onWalk() throws IOException {
         App.showScreen("world.fxml");
     }
