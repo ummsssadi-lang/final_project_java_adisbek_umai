@@ -22,3 +22,14 @@
 .button:hover {
     -fx-background-color: #ff6b8b;
 }
+.portrait-frame {
+    -fx-background-color: #22464e;
+    -fx-border-color: #f4f1de;
+    -fx-border-width: 4;
+    -fx-padding: 16 32 12 32;
+}
+.name-tag {
+    -fx-background-color: #1b1d3a;
+    -fx-padding: 6 12;
+    -fx-text-fill: #ffd166;
+}

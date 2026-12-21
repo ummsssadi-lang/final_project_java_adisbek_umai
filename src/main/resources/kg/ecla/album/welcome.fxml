@@ -1,18 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
+<!-- smooth="false" keeps the pixels sharp when the small picture is scaled up -->
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ecla.album.controller.WelcomeController"
-      stylesheets="@pixel.css" alignment="CENTER" spacing="24">
+      stylesheets="@pixel.css" alignment="CENTER" spacing="20">
     <padding>
         <Insets top="24" right="24" bottom="24" left="24"/>
     </padding>
     <Label text="Альбом наших приколов" styleClass="title"/>
-    <Canvas fx:id="heroesCanvas" width="320" height="200"/>
-    <Label text="Уми и Доня"/>
+    <HBox styleClass="portrait-frame" alignment="BOTTOM_CENTER" spacing="24" maxWidth="-Infinity">
+        <VBox alignment="CENTER" spacing="8">
+            <ImageView fitHeight="336" preserveRatio="true" smooth="false">
+                <Image url="@sprites/donya.png"/>
+            </ImageView>
+            <Label text="Доня" styleClass="name-tag"/>
+        </VBox>
+        <VBox alignment="CENTER" spacing="8">
+            <ImageView fitHeight="336" preserveRatio="true" smooth="false">
+                <Image url="@sprites/umi.png"/>
+            </ImageView>
+            <Label text="Уми" styleClass="name-tag"/>
+        </VBox>
+    </HBox>
     <Label fx:id="statusLabel"/>
 </VBox>
