@@ -240,3 +240,17 @@
 .hearts.empty {
     -fx-text-fill: #4a4d7a;
 }
+.toggle-button.tool {
+    -fx-background-color: #3a3d6e;
+    -fx-text-fill: white;
+    -fx-background-radius: 0;
+    -fx-border-color: #f4f1de;
+    -fx-border-width: 2;
+    -fx-font-size: 9px;
+    -fx-padding: 7 9;
+}
+.toggle-button.tool:selected {
+    -fx-background-color: #ef476f;
+    -fx-border-color: #ffd166;
+    -fx-border-width: 3;
+}

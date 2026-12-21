@@ -31,6 +31,9 @@ public interface SceneHost {
     /** Ends the mini game: saves the score to game_score (null = nothing to save) and shows the result. */
     void finish(Integer score, String summary);
 
+    /** Shows a friendly error window (details go to the log only). */
+    void showError(String text, Throwable cause);
+
     /** The window, for FileChooser. */
     Window getWindow();
 }

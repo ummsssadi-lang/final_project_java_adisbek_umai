@@ -1,8 +1,11 @@
 package kg.ecla.album.scene;
 
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
+
+import java.util.List;
 
 /**
  * One story scene with its mini game. The scene screen calls these methods:
@@ -33,6 +36,11 @@ public abstract class SceneGame {
 
     /** The keys this scene uses, shown under the canvas while the mini game runs. */
     public abstract String getHint();
+
+    /** Extra buttons for the result panel (e.g. "Сохранить PNG"); none by default. */
+    public List<Button> getResultButtons() {
+        return List.of();
+    }
 
     public void keyPressed(KeyCode key) {
     }
