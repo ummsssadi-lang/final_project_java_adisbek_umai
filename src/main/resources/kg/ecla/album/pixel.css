@@ -195,3 +195,46 @@
     -fx-text-fill: #ffd166;
     -fx-font-size: 9px;
 }
+
+/* ---------- scene screen ---------- */
+.scene-header {
+    -fx-background-color: #14162e;
+}
+.score {
+    -fx-text-fill: #06d6a0;
+    -fx-font-size: 12px;
+}
+.button.small {
+    -fx-font-size: 9px;
+    -fx-padding: 6 10;
+    -fx-background-color: #3a3d6e;
+}
+.hint {
+    -fx-text-fill: #9aa0d6;
+    -fx-font-size: 9px;
+}
+.button.choice {
+    -fx-font-size: 10px;
+    -fx-padding: 7 10;
+}
+.tile {
+    -fx-background-color: #2b2e5a;
+    -fx-border-color: #f4f1de;
+    -fx-border-width: 3;
+    -fx-padding: 8;
+    -fx-cursor: hand;
+}
+.tile:hover {
+    -fx-border-color: #ffd166;
+}
+.place-panel {
+    -fx-background-color: rgba(27, 29, 58, 0.96);
+    -fx-border-color: #f4f1de;
+    -fx-border-width: 4;
+    -fx-padding: 16;
+}
+.hearts {
+    -fx-font-family: "System";
+    -fx-font-size: 26px;
+    -fx-text-fill: #ef476f;
+}
