@@ -33,3 +33,36 @@ December 25 and set up the project: Maven, JavaFX, SQLite, README, AI log."
 - Checked that `.gitignore` keeps `target/` and `*.db` out of the repository.
 
 **AI mistakes found:** none yet.
+
+---
+
+## 2026-12-21 · Claude Code (Claude Opus 5.5) · Pixel art, login and security
+
+**Purpose:** make our characters and the night street, then build account
+creation, login, lockout and logout.
+
+**Prompt (summary):** "Make pixel versions of me and my friend from this photo,
+in the style of a pixel city game. Then do the login part from the brief."
+
+**What the AI did:**
+- Wrote Python tools that draw our sprites and the street (`tools/`), and the
+  `WorldController` walking screen.
+- Wrote `PasswordUtil` (PBKDF2), `Crypto` (AES-GCM), `UserDao`, `Session`,
+  `LoginGuard`, the setup, login and menu screens, and JUnit tests.
+
+**What I kept / changed:**
+- _(fill in yourself)_
+
+**How I checked it:**
+- `mvnw test`: 10 tests pass (hash, wrong password, salt, AES round trip,
+  wrong key, lockout).
+- Ran the app: short password and different passwords show a message; a wrong
+  password shows "Неверное имя пользователя или пароль"; after 5 wrong tries the
+  button is blocked for 30 s; the right password opens the menu; "Выйти" returns
+  to login.
+- Opened `album.db`: the `user` table has only `salt:hash` and `key_salt`, no password.
+
+**AI mistakes found:**
+1. The first sprite outline code used `np.roll`/`ImageChops.offset`, which wrap
+   around the picture edges, so stray dark lines appeared at the top of the
+   sprites. Fixed by shifting without wrapping and checked on a screenshot.
