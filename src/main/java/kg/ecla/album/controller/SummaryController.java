@@ -17,7 +17,8 @@ public class SummaryController {
 
     @FXML private GridPane scoresGrid;
     @FXML private Label friendshipLabel;
-    @FXML private Label heartsLabel;
+    @FXML private Label fullHearts;
+    @FXML private Label emptyHearts;
     @FXML private Label verdictLabel;
 
     @FXML
@@ -38,7 +39,9 @@ public class SummaryController {
         }
         int percent = Friendship.percent(best);
         friendshipLabel.setText("Уровень дружбы: " + percent + "%");
-        heartsLabel.setText(Friendship.hearts(percent));
+        int full = Friendship.fullHearts(percent);
+        fullHearts.setText("♥".repeat(full));
+        emptyHearts.setText("♥".repeat(10 - full));
         verdictLabel.setText(percent >= 80 ? "Уми и Доня: дружба на всю жизнь!"
                 : percent >= 50 ? "Хорошо! Сыграйте ещё, чтобы побить рекорды."
                 : "Есть куда расти: пройдите мини-игры ещё раз.");

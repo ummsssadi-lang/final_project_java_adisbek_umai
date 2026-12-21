@@ -21,6 +21,7 @@ class FriendshipTest {
 
     @Test
     void heartsShowTensOfPercent() {
-        assertEquals("♥♥♥♡♡♡♡♡♡♡", Friendship.hearts(37));
+        assertEquals(3, Friendship.fullHearts(37));
+        assertEquals(10, Friendship.fullHearts(100));
     }
 }

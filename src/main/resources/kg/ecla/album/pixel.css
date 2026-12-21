@@ -234,7 +234,9 @@
     -fx-padding: 16;
 }
 .hearts {
-    -fx-font-family: "System";
-    -fx-font-size: 26px;
+    -fx-font-size: 24px;
     -fx-text-fill: #ef476f;
+}
+.hearts.empty {
+    -fx-text-fill: #4a4d7a;
 }

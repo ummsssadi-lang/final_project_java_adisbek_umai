@@ -4,6 +4,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import kg.ecla.album.App;
 import kg.ecla.album.db.ReportDao;
@@ -43,6 +44,7 @@ public class ScenesController {
         title.getStyleClass().add("card-title");
         title.setWrapText(true);
         title.setMaxWidth(250);
+        title.setMinHeight(Region.USE_PREF_SIZE);      // show both lines, never "..."
         String game = !code.hasGame() ? "Без мини-игры"
                 : bestScore == null ? "Ещё не играли" : "Рекорд: " + bestScore;
         Label info = new Label(game);

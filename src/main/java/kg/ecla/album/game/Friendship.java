@@ -23,9 +23,8 @@ public final class Friendship {
         return Math.round(sum / (float) SceneCode.gameCount());
     }
 
-    /** Ten hearts: full hearts for every 10 %. */
-    public static String hearts(int percent) {
-        int full = percent / 10;
-        return "♥".repeat(full) + "♡".repeat(10 - full);
+    /** Of ten hearts, how many are full: one for every 10 %. */
+    public static int fullHearts(int percent) {
+        return Math.clamp(percent / 10, 0, 10);
     }
 }

@@ -15,7 +15,10 @@
     <Label text="Итоги нашей истории" styleClass="title"/>
     <GridPane fx:id="scoresGrid" hgap="30" vgap="12" alignment="CENTER" styleClass="dialog-box"/>
     <Label fx:id="friendshipLabel" styleClass="card-title"/>
-    <Label fx:id="heartsLabel" styleClass="hearts"/>
+    <HBox alignment="CENTER">
+        <Label fx:id="fullHearts" styleClass="hearts"/>
+        <Label fx:id="emptyHearts" styleClass="hearts, empty"/>
+    </HBox>
     <Label fx:id="verdictLabel" wrapText="true"/>
     <HBox spacing="12" alignment="CENTER">
         <Button text="Сыграть заново" onAction="#onAgain"/>
