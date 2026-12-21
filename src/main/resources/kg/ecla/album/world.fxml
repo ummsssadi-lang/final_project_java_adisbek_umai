@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="kg.ecla.album.controller.WorldController"
+      stylesheets="@pixel.css" styleClass="world">
+    <Canvas fx:id="canvas" width="900" height="540"/>
+    <Label fx:id="hintLabel" styleClass="hint-bar" maxWidth="Infinity"/>
+</VBox>

@@ -33,3 +33,11 @@
     -fx-padding: 6 12;
     -fx-text-fill: #ffd166;
 }
+.world {
+    -fx-background-color: #111222;
+}
+.hint-bar {
+    -fx-padding: 20 16;
+    -fx-font-size: 10px;
+    -fx-text-fill: #c9c9d9;
+}

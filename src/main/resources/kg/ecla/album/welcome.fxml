@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
@@ -17,17 +18,18 @@
     <Label text="Альбом наших приколов" styleClass="title"/>
     <HBox styleClass="portrait-frame" alignment="BOTTOM_CENTER" spacing="24" maxWidth="-Infinity">
         <VBox alignment="CENTER" spacing="8">
-            <ImageView fitHeight="384" preserveRatio="true" smooth="false">
+            <ImageView fitHeight="320" preserveRatio="true" smooth="false">
                 <Image url="@sprites/donya.png"/>
             </ImageView>
             <Label text="Доня" styleClass="name-tag"/>
         </VBox>
         <VBox alignment="CENTER" spacing="8">
-            <ImageView fitHeight="384" preserveRatio="true" smooth="false">
+            <ImageView fitHeight="320" preserveRatio="true" smooth="false">
                 <Image url="@sprites/umi.png"/>
             </ImageView>
             <Label text="Уми" styleClass="name-tag"/>
         </VBox>
     </HBox>
+    <Button text="Гулять по городу" onAction="#onWalk"/>
     <Label fx:id="statusLabel"/>
 </VBox>
