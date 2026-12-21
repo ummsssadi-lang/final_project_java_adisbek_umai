@@ -78,20 +78,38 @@ def door(cx, color=(255, 210, 120)):
 
 
 doors = {}
-# ---- 1. Lyceum: wide, 3 floors, columns at the door
-building(20, 150, 70, (150, 108, 92), (118, 82, 72), (92, 60, 56))
-windows(22, 80, 148, 130, 8, 3)
-for cx in (70, 100):
-    d.rectangle((cx - 1, 128, cx + 1, GROUND), fill=(220, 210, 200))
-sign("ЛИЦЕЙ", 85, 73, (120, 40, 44))
+# ---- 1. Lyceum "Aichurek": white walls with red sections, crimson pitched roof
+ROOF, ROOF_D, RED = (176, 34, 74), (130, 22, 54), (184, 42, 46)
+WHITE, WHITE_D = (236, 232, 228), (196, 190, 190)
+d.rectangle((14, 64, 160, GROUND), fill=WHITE)
+d.rectangle((156, 64, 160, GROUND), fill=WHITE_D)
+for x0, x1 in ((40, 58), (112, 128)):                      # red wall sections
+    d.rectangle((x0, 64, x1, GROUND), fill=RED)
+d.rectangle((14, GROUND - 4, 160, GROUND), fill=RED)       # red base
+d.polygon([(8, 64), (166, 64), (150, 44), (24, 44)], fill=ROOF)
+d.polygon([(8, 64), (166, 64), (162, 60), (12, 60)], fill=ROOF_D)
+d.line((24, 44, 150, 44), fill=(240, 244, 255))            # snow on the ridge
+for dx in (40, 80, 120):                                   # small dormer windows in the roof
+    d.polygon([(dx, 56), (dx + 10, 56), (dx + 5, 49)], fill=ROOF_D)
+    d.rectangle((dx + 3, 52, dx + 7, 56), fill=(255, 196, 92))
+windows(14, 66, 160, 144, 10, 4, lit=.5, ww=5, wh=7)
+d.rectangle((123, 70, 158, 91), fill=WHITE, outline=RED)   # sign plate
+d.text((125, 72), "AICH", font=font, fill=RED)
+d.text((125, 81), "UREK", font=font, fill=RED)
+d.polygon([(72, 128), (98, 128), (102, 133), (68, 133)], fill=(150, 28, 40))   # red canopy
+sign("ЛИЦЕЙ", 85, 33, (150, 28, 40))
 door(85); doors["LYCEUM"] = 85
 
-# ---- 2. Dorm: tall and narrow with balconies
-building(185, 275, 30, (112, 100, 120), (86, 76, 96), (70, 60, 80))
-windows(187, 40, 273, 130, 5, 7, lit=.6)
-for y in range(52, 130, 13):
-    d.line((190, y, 270, y), fill=(84, 74, 92))
-sign("ОБЩАГА", 230, 33, (60, 56, 110))
+# ---- 2. Dorm (behind the lyceum in real life): light walls, crimson roof
+d.rectangle((182, 44, 278, GROUND), fill=(228, 222, 220))
+d.rectangle((274, 44, 278, GROUND), fill=(190, 182, 184))
+d.rectangle((182, GROUND - 4, 278, GROUND), fill=RED)
+d.rectangle((182, 44, 196, GROUND), fill=RED)              # red corner section
+d.polygon([(176, 44), (284, 44), (270, 28), (190, 28)], fill=ROOF)
+d.polygon([(176, 44), (284, 44), (281, 41), (179, 41)], fill=ROOF_D)
+d.line((190, 28, 270, 28), fill=(240, 244, 255))
+windows(196, 48, 276, 132, 5, 6, lit=.65, ww=6, wh=7)
+sign("ОБЩАГА", 230, 15, (60, 56, 110))
 door(230); doors["DORM"] = 230
 
 # ---- 3. Mall: glass front with a big glowing sign
