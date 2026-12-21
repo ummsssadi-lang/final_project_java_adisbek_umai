@@ -41,3 +41,33 @@
     -fx-font-size: 10px;
     -fx-text-fill: #c9c9d9;
 }
+.text-field, .password-field {
+    -fx-background-color: #f4f1de;
+    -fx-background-radius: 0;
+    -fx-border-color: #0d0e1f;
+    -fx-border-width: 3;
+    -fx-text-fill: #1b1d3a;
+    -fx-padding: 8;
+    -fx-pref-width: 300;
+}
+.text-field:focused, .password-field:focused {
+    -fx-border-color: #ffd166;
+}
+.field-label {
+    -fx-font-size: 10px;
+    -fx-text-fill: #c9c9d9;
+}
+.error {
+    -fx-text-fill: #ff6b8b;
+    -fx-wrap-text: true;
+}
+.info {
+    -fx-text-fill: #8be9b0;
+    -fx-wrap-text: true;
+}
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+.secondary {
+    -fx-background-color: #3a3d6b;
+}
