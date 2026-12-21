@@ -5,8 +5,10 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import kg.ecla.album.db.Database;
 
 import java.io.IOException;
+import java.sql.SQLException;
 
 /**
  * Starting point of the JavaFX application.
@@ -17,7 +19,8 @@ public class App extends Application {
     private static Stage stage;
 
     @Override
-    public void start(Stage primaryStage) throws IOException {
+    public void start(Stage primaryStage) throws IOException, SQLException {
+        Database.init();   // creates ~/.funnyalbum/album.db and the tables on first run
         stage = primaryStage;
         stage.setTitle("Альбом наших приколов");
         stage.setMinWidth(800);
