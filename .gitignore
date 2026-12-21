@@ -1,0 +1,18 @@
+# Build output (never commit compiled files)
+target/
+dist/
+out/
+
+# Database files: they hold user data, never commit them
+*.db
+*.db-journal
+
+# IDE and OS files
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
