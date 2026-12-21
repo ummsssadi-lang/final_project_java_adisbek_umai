@@ -25,10 +25,12 @@ jobs:
           java-version: '25'
           cache: maven
 
-      - name: Install WiX Toolset 3.14 and put it on PATH
+      - name: Put WiX Toolset 3.14 on PATH (install it if the machine has none)
         shell: pwsh
         run: |
-          choco install wixtoolset --version 3.14.1 -y --no-progress
+          if (-not (Get-ChildItem "C:\Program Files (x86)" -Directory -Filter "WiX Toolset v3*")) {
+            choco install wixtoolset -y --no-progress
+          }
           $wix = Get-ChildItem "C:\Program Files (x86)" -Directory -Filter "WiX Toolset v3*" | Select-Object -First 1
           "$($wix.FullName)\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
 
