@@ -1,0 +1,24 @@
+/* Pixel-art look shared by all screens */
+.root {
+    -fx-font-family: "Press Start 2P";
+    -fx-font-size: 11px;
+    -fx-background-color: #1b1d3a;
+}
+.label {
+    -fx-text-fill: #f4f1de;
+}
+.title {
+    -fx-font-size: 22px;
+    -fx-text-fill: #ffd166;
+}
+.button {
+    -fx-background-color: #ef476f;
+    -fx-text-fill: white;
+    -fx-background-radius: 0;
+    -fx-border-color: #f4f1de;
+    -fx-border-width: 3;
+    -fx-padding: 10 18;
+}
+.button:hover {
+    -fx-background-color: #ff6b8b;
+}

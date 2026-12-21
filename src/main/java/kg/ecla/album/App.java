@@ -4,6 +4,7 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import kg.ecla.album.db.Database;
 
@@ -21,6 +22,8 @@ public class App extends Application {
     @Override
     public void start(Stage primaryStage) throws IOException, SQLException {
         Database.init();   // creates ~/.funnyalbum/album.db and the tables on first run
+        // pixel font for the whole app (Press Start 2P, SIL Open Font License)
+        Font.loadFont(App.class.getResourceAsStream("fonts/PressStart2P-Regular.ttf"), 11);
         stage = primaryStage;
         stage.setTitle("Альбом наших приколов");
         stage.setMinWidth(800);
