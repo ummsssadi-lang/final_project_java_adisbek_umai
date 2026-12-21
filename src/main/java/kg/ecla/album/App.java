@@ -7,6 +7,8 @@ import javafx.scene.Scene;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import kg.ecla.album.db.Database;
+import kg.ecla.album.db.UserDao;
+import kg.ecla.album.security.Session;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -28,7 +30,8 @@ public class App extends Application {
         stage.setTitle("Альбом наших приколов");
         stage.setMinWidth(800);
         stage.setMinHeight(560);
-        showScreen("welcome.fxml");
+        // first run (no account yet) -> create account, otherwise -> login
+        showScreen(new UserDao().hasAnyUser() ? "login.fxml" : "setup.fxml");
         stage.show();
     }
 
@@ -38,6 +41,11 @@ public class App extends Application {
      * @param fxmlName file name inside resources/kg/ecla/album, e.g. "login.fxml"
      */
     public static void showScreen(String fxmlName) throws IOException {
+        // every screen except login and setup needs a logged-in user
+        boolean open = fxmlName.equals("login.fxml") || fxmlName.equals("setup.fxml");
+        if (!open && !Session.isLoggedIn()) {
+            fxmlName = "login.fxml";
+        }
         FXMLLoader loader = new FXMLLoader(App.class.getResource(fxmlName));
         Parent root = loader.load();
         if (stage.getScene() == null) {

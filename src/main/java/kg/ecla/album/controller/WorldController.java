@@ -205,7 +205,7 @@ public class WorldController {
     private void leave() {
         timer.stop();                                    // stop the game loop before leaving
         try {
-            App.showScreen("welcome.fxml");
+            App.showScreen("menu.fxml");
         } catch (IOException e) {
             hintLabel.setText("Не удалось открыть экран");
         }
