@@ -11,6 +11,8 @@ public final class Scenes {
     public static SceneGame create(SceneCode code) {
         return switch (code) {
             case SMETANA -> new SmetanaScene();
+            case HIDE -> new HideScene();
+            case EXAM -> new ExamScene();
             default -> throw new IllegalStateException("Scene not ready yet: " + code);
         };
     }
