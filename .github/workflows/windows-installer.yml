@@ -1,0 +1,70 @@
+# Builds the Windows installer FunnyAlbum-1.0.0.exe with jpackage + WiX 3.14
+# (the steps of brief §4.4) on a Windows machine of GitHub.
+# - Run it by hand: Actions > Windows installer > Run workflow (the .exe is in the run's artifacts).
+# - Push a tag v* (e.g. v1.0.0): the .exe is also attached to a GitHub Release with that tag.
+name: Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Install WiX Toolset 3.14 and put it on PATH
+        shell: pwsh
+        run: |
+          choco install wixtoolset --version 3.14.1 -y --no-progress
+          $wix = Get-ChildItem "C:\Program Files (x86)" -Directory -Filter "WiX Toolset v3*" | Select-Object -First 1
+          "$($wix.FullName)\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Test, build the jar and collect all jars in target\libs
+        shell: cmd
+        run: mvnw.cmd -B clean package dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target\libs
+
+      - name: Copy our own jar next to the libraries
+        shell: cmd
+        run: copy target\album-1.0.jar target\libs
+      - name: Build the installer with jpackage
+        shell: cmd
+        run: >-
+          jpackage --type exe --name FunnyAlbum --app-version 1.0.0
+          --vendor "Umai Adisbek" --description "Funny Album: memories of Umi and Donya"
+          --input target\libs --main-jar album-1.0.jar
+          --main-class kg.ecla.album.Launcher
+          --java-options "--enable-native-access=ALL-UNNAMED"
+          --icon src\main\resources\app.ico --dest dist
+          --win-shortcut --win-menu --win-menu-group FunnyAlbum --win-dir-chooser
+          --win-upgrade-uuid b0dc05dd-0966-4726-b5de-8e28223ca5a5
+
+      - name: Keep the installer as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FunnyAlbum-installer
+          path: dist/*.exe
+
+      - name: Attach the installer to the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: FunnyAlbum ${{ github.ref_name }}
+          files: dist/*.exe
+          body: |
+            Windows installer of FunnyAlbum (Java 25 + JavaFX 25 + SQLite). Java does not need to be installed.
+            1. Download FunnyAlbum-1.0.0.exe and run it.
+            2. Start FunnyAlbum from the desktop shortcut or the Start menu.
+            3. On the first start create an account. Data is kept in C:\Users\<name>\.funnyalbum\album.db
