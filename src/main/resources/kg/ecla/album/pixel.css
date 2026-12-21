@@ -153,3 +153,40 @@
 .combo-box {
     -fx-pref-height: 34;
 }
+.more-button {
+    -fx-background-color: rgba(27, 29, 58, 0.85);
+    -fx-background-radius: 0;
+    -fx-border-color: #f4f1de;
+    -fx-border-width: 3;
+    -fx-font-family: "System";
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 10;
+}
+.more-button > .label {
+    -fx-text-fill: #f4f1de;
+}
+.more-button > .arrow-button {
+    -fx-padding: 0;
+}
+.more-button > .arrow-button > .arrow {
+    -fx-padding: 0;
+    -fx-shape: null;
+}
+.context-menu {
+    -fx-background-color: #1b1d3a;
+    -fx-border-color: #f4f1de;
+    -fx-border-width: 3;
+    -fx-background-radius: 0;
+}
+.menu-item {
+    -fx-padding: 8 14;
+}
+.menu-item .label {
+    -fx-text-fill: #f4f1de;
+    -fx-font-family: "Press Start 2P";
+    -fx-font-size: 10px;
+}
+.menu-item:focused {
+    -fx-background-color: #ef476f;
+}

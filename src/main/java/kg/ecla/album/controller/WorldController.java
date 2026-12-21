@@ -6,6 +6,8 @@ import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuItem;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
@@ -21,9 +23,10 @@ import java.util.Random;
 
 /**
  * The night walk: Umi walks left and right (arrows or A/D), Donya follows her.
- * At a door, E or Space opens the place; at the bus stop it takes the bus to
- * the other street. A street picture is 480x180 pixels and is drawn 3 times
- * bigger; the camera follows Umi.
+ * At a door, E or Space opens the place. The "⋮" button at the top has a
+ * "Воспоминания" panel with every place; choosing one moves the heroes there,
+ * even to the other street. A street picture is 480x180 pixels and is drawn
+ * 3 times bigger; the camera follows Umi.
  */
 public class WorldController {
 
@@ -43,6 +46,8 @@ public class WorldController {
     private Canvas canvas;
     @FXML
     private Label hintLabel;
+    @FXML
+    private Menu memoriesMenu;
 
     private Street currentStreet = Street.LYCEUM;
     private Image streetPicture;
@@ -72,6 +77,12 @@ public class WorldController {
         for (int i = 0; i < 80; i++) {
             snow.add(new double[]{random.nextDouble() * canvas.getWidth(),
                     random.nextDouble() * canvas.getHeight(), 20 + random.nextDouble() * 40});
+        }
+        // one item per place in the "Воспоминания" panel
+        for (Place p : Place.values()) {
+            MenuItem item = new MenuItem(p.getTitle());
+            item.setOnAction(e -> goTo(p));
+            memoriesMenu.getItems().add(item);
         }
         canvas.setFocusTraversable(true);
         canvas.setOnKeyPressed(e -> onKey(e.getCode(), true));
@@ -138,15 +149,9 @@ public class WorldController {
         Place near = nearPlace();
         if (near != null) {
             hintLabel.setText("E: войти в «" + near.getTitle() + "»");
-        } else if (nearBusStop()) {
-            hintLabel.setText("E: сесть на автобус");
         } else {
-            hintLabel.setText("Стрелки или A/D: идти · E или пробел: действие · Esc: назад");
+            hintLabel.setText("Стрелки или A/D: идти · E: войти · меню справа вверху: воспоминания");
         }
-    }
-
-    private boolean nearBusStop() {
-        return Math.abs(currentStreet.getBusStopX() - umiX) < DOOR_RANGE;
     }
 
     private Place nearPlace() {
@@ -159,10 +164,6 @@ public class WorldController {
     }
 
     private void enterPlace() {
-        if (nearBusStop()) {
-            takeBus();
-            return;
-        }
         Place p = nearPlace();
         if (p != null) {
             message = p.getTitle() + ": истории этого места скоро появятся!";
@@ -170,15 +171,18 @@ public class WorldController {
         }
     }
 
-    /** Moves both heroes to the bus stop of the other street. */
-    private void takeBus() {
-        message = currentStreet.getBusMessage();
-        messageTime = 2.5;
-        currentStreet = currentStreet.other();
-        streetPicture = load("sprites/" + currentStreet.getPicture());
-        umiX = currentStreet.getBusStopX() + 30;
+    /** Moves both heroes to the door of a place (on its street) and shows its name. */
+    private void goTo(Place place) {
+        if (place.getStreet() != currentStreet) {
+            currentStreet = place.getStreet();
+            streetPicture = load("sprites/" + currentStreet.getPicture());
+        }
+        umiX = place.getDoorX();
         umiFacesRight = true;
         donyaX = umiX - FOLLOW_GAP;
+        message = place.getTitle();
+        messageTime = 2;
+        canvas.requestFocus();       // so the arrow keys work again after the menu
     }
 
     private void draw() {
@@ -217,7 +221,7 @@ public class WorldController {
     }
 
     private void drawDialog(GraphicsContext gc, String text) {
-        double x = 40, y = 24, w = canvas.getWidth() - 80, h = 70;
+        double x = 24, y = 24, w = canvas.getWidth() - 110, h = 70;   // leaves room for the ⋮ button
         gc.setFill(Color.rgb(27, 29, 58, 0.92));
         gc.fillRect(x, y, w, h);
         gc.setStroke(Color.rgb(244, 241, 222));
@@ -226,6 +230,11 @@ public class WorldController {
         gc.setFill(Color.rgb(255, 209, 102));
         gc.setFont(Font.font("Press Start 2P", 13));
         gc.fillText(text, x + 20, y + 42);
+    }
+
+    @FXML
+    private void onMainMenu() {
+        leave();
     }
 
     private void leave() {

@@ -1,11 +1,11 @@
 """Draws the two night streets of the walk (side view, 480 x 180 pixels, scaled
 up 3x in the game). They are different places in real life, so they are two
-separate pictures, connected by a bus stop:
+separate pictures; the walk menu "⋮ > Воспоминания" switches between them:
 
   street_lyceum.png - the lyceum "Aichurek" and the dorm next to it
   street_mall.png   - the square in front of Asia Mall
 
-Also writes the x-positions of the doors and bus stops to doors.txt.
+Also writes the x-positions of the doors to doors.txt.
 usage: draw_street.py fontfile outdir
 """
 import random
@@ -121,19 +121,6 @@ def ground_road():
 
 
 
-def bus_stop(x, where):
-    """A small bus stop shelter; standing here and pressing E takes the bus."""
-    d.rectangle((x - 16, 112, x + 16, 115), fill=(60, 140, 150))             # roof
-    d.rectangle((x - 15, 115, x - 14, GROUND), fill=(70, 74, 90))
-    d.rectangle((x + 14, 115, x + 15, GROUND), fill=(70, 74, 90))
-    d.rectangle((x - 13, 117, x + 13, 138), fill=(150, 200, 220))            # glass
-    d.rectangle((x - 12, 136, x + 12, 139), fill=(110, 80, 60))              # bench
-    d.rectangle((x + 20, 96, x + 21, GROUND), fill=(70, 74, 90))             # sign pole
-    d.ellipse((x + 15, 90, x + 27, 102), fill=(250, 250, 250), outline=(40, 120, 200))
-    d.text((x + 18, 92), "A", font=font, fill=(40, 120, 200))
-    sign(where, x, 80, (40, 120, 200))
-
-
 def poplars(xs):
     for tx in xs:
         d.polygon([(tx, 70), (tx - 6, 120), (tx, 140), (tx + 6, 120)], fill=(46, 40, 54))
@@ -184,7 +171,6 @@ door(230); doors["DORM"] = 230
 
 poplars((170, 296, 330, 364))
 lamps((8, 165, 300, 470))
-bus_stop(420, "-> АЗИЯ МОЛЛ"); doors["LYCEUM_BUS"] = 420
 ground_road()
 finish("street_lyceum")
 
@@ -222,7 +208,6 @@ for fx in (140, 190, 240, 290):
 d.rectangle((206, GROUND - 10, 226, GROUND - 8), fill=(110, 80, 60))
 d.rectangle((208, GROUND - 8, 209, GROUND), fill=(70, 74, 90)); d.rectangle((223, GROUND - 8, 224, GROUND), fill=(70, 74, 90))
 lamps((100, 165, 300, 472))
-bus_stop(60, "-> ЛИЦЕЙ"); doors["MALL_BUS"] = 60
 ground_road()
 # stone square instead of a road in front of the mall
 d.rectangle((0, GROUND + 9, W, H), fill=(110, 100, 104))
