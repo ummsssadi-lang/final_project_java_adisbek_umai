@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Report: top 5 funniest memories, mini game records (JOIN), memories per place, friendship level. -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="kg.ecla.album.controller.ReportController" stylesheets="@pixel.css" spacing="8">
+    <padding><Insets top="14" right="16" bottom="12" left="16"/></padding>
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Label text="Отчёт и рекорды" styleClass="title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Назад" styleClass="secondary" onAction="#onBack"/>
+    </HBox>
+    <HBox spacing="12">
+        <VBox spacing="6" HBox.hgrow="ALWAYS">
+            <Label text="Топ-5 самых смешных" styleClass="card-title"/>
+            <TableView fx:id="topTable" prefHeight="170">
+                <columns>
+                    <TableColumn fx:id="topTitle" text="Момент" prefWidth="225"/>
+                    <TableColumn fx:id="topDate" text="Дата" prefWidth="125"/>
+                    <TableColumn fx:id="topFunny" text="Смешно" prefWidth="75"/>
+                </columns>
+                <placeholder><Label text="Альбом пуст"/></placeholder>
+            </TableView>
+        </VBox>
+        <VBox spacing="6">
+            <Label text="Моменты по местам" styleClass="card-title"/>
+            <TableView fx:id="placeTable" prefHeight="170" prefWidth="400">
+                <columns>
+                    <TableColumn fx:id="placeName" text="Место" prefWidth="200"/>
+                    <TableColumn fx:id="placeBuilding" text="Здание" prefWidth="110"/>
+                    <TableColumn fx:id="placeCount" text="Шт." prefWidth="60"/>
+                </columns>
+                <placeholder><Label text="Нет данных"/></placeholder>
+            </TableView>
+        </VBox>
+    </HBox>
+    <Label text="Рекорды мини-игр (JOIN memory + game_score)" styleClass="card-title"/>
+    <TableView fx:id="recordTable" prefHeight="170" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="recGame" text="Игра" prefWidth="170"/>
+            <TableColumn fx:id="recMemory" text="Момент" prefWidth="250"/>
+            <TableColumn fx:id="recBest" text="Лучший счёт" prefWidth="140"/>
+            <TableColumn fx:id="recAttempts" text="Попыток" prefWidth="100"/>
+            <TableColumn fx:id="recDate" text="Последняя игра" prefWidth="170"/>
+        </columns>
+        <placeholder><Label text="Сыграйте в мини-игры, и здесь появятся рекорды"/></placeholder>
+    </TableView>
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <Label fx:id="friendshipLabel" styleClass="card-title"/>
+        <HBox>
+            <Label fx:id="fullHearts" styleClass="hearts"/>
+            <Label fx:id="emptyHearts" styleClass="hearts, empty"/>
+        </HBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="totalLabel" styleClass="field-label"/>
+    </HBox>
+</VBox>
