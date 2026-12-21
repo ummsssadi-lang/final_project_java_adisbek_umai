@@ -5,9 +5,15 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import kg.ecla.album.App;
+import kg.ecla.album.db.MemoryDao;
+import kg.ecla.album.db.StarterMemories;
 import kg.ecla.album.db.UserDao;
+import kg.ecla.album.model.Memory;
+import kg.ecla.album.model.User;
+import kg.ecla.album.security.Crypto;
 
 import java.util.Arrays;
+import java.util.Base64;
 
 /**
  * "Create account" screen, shown only on the first run (when the user table is empty).
@@ -39,7 +45,8 @@ public class SetupController {
                 errorLabel.setText(problem);
                 return;
             }
-            userDao.create(username, password);
+            User user = userDao.create(username, password);
+            addStarterMemories(user, password);
             App.showScreen("login.fxml");
         } catch (Exception e) {
             // never show a stack trace to the user
@@ -47,6 +54,15 @@ public class SetupController {
         } finally {
             Arrays.fill(password, '\0');   // wipe our copies of the password
             Arrays.fill(confirm, '\0');
+        }
+    }
+
+    /** Puts our six stories into the new album, encrypted with the new user's key. */
+    private void addStarterMemories(User user, char[] password) throws Exception {
+        Crypto crypto = new Crypto(password, Base64.getDecoder().decode(user.getKeySalt()));
+        MemoryDao memoryDao = new MemoryDao(crypto);
+        for (Memory m : StarterMemories.forUser(user.getId())) {
+            memoryDao.insert(m);
         }
     }
 

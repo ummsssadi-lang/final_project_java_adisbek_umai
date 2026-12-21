@@ -8,6 +8,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Base64;
 
 /**
@@ -27,16 +28,20 @@ public class UserDao {
     }
 
     /** Creates an account: stores the PBKDF2 hash (never the password) and a random key salt. */
-    public void create(String username, char[] password) throws SQLException, GeneralSecurityException {
+    public User create(String username, char[] password) throws SQLException, GeneralSecurityException {
         String passwordHash = PasswordUtil.hash(password);
         String keySalt = Base64.getEncoder().encodeToString(PasswordUtil.randomBytes(16));
         String sql = "INSERT INTO user (username, password_hash, key_salt) VALUES (?, ?, ?)";
         try (Connection conn = Database.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, username);
             ps.setString(2, passwordHash);
             ps.setString(3, keySalt);
             ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                keys.next();
+                return new User(keys.getInt(1), username, passwordHash, keySalt);
+            }
         }
     }
 
