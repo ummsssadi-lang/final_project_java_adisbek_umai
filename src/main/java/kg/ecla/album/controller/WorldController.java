@@ -5,16 +5,21 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
+import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import kg.ecla.album.App;
+import kg.ecla.album.db.MemoryDao;
 import kg.ecla.album.game.Place;
 import kg.ecla.album.game.Street;
+import kg.ecla.album.model.Memory;
+import kg.ecla.album.security.Session;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -48,6 +53,12 @@ public class WorldController {
     private Label hintLabel;
     @FXML
     private Menu memoriesMenu;
+    @FXML
+    private VBox placePanel;
+    @FXML
+    private Label placeTitle;
+    @FXML
+    private VBox placeList;
 
     private Street currentStreet = Street.LYCEUM;
     private Image streetPicture;
@@ -96,6 +107,12 @@ public class WorldController {
     }
 
     private void onKey(KeyCode code, boolean pressed) {
+        if (placePanel.isVisible()) {
+            if (pressed && code == KeyCode.ESCAPE) {
+                onClosePlace();
+            }
+            return;                                      // the heroes wait while the panel is open
+        }
         switch (code) {
             case LEFT, A -> goLeft = pressed;
             case RIGHT, D -> goRight = pressed;
@@ -148,7 +165,7 @@ public class WorldController {
         }
         Place near = nearPlace();
         if (near != null) {
-            hintLabel.setText("E: войти в «" + near.getTitle() + "»");
+            hintLabel.setText("E или Space: войти в «" + near.getTitle() + "»");
         } else {
             hintLabel.setText("Стрелки или A/D: идти · E: войти · меню справа вверху: воспоминания");
         }
@@ -163,12 +180,62 @@ public class WorldController {
         return null;
     }
 
+    /** At a door: opens a panel with the memories of this building; a story memory starts its scene. */
     private void enterPlace() {
-        Place p = nearPlace();
-        if (p != null) {
-            message = p.getTitle() + ": истории этого места скоро появятся!";
-            messageTime = 2.5;
+        Place place = nearPlace();
+        if (place == null) {
+            return;
         }
+        goLeft = false;
+        goRight = false;
+        placeTitle.setText(place.getTitle());
+        placeList.getChildren().clear();
+        try {
+            List<Memory> memories = new MemoryDao(Session.getCrypto()).findAll(Session.getUser().getId());
+            for (Memory m : memories) {
+                if (m.getPlace().getBuilding() == place) {
+                    placeList.getChildren().add(memoryButton(m));
+                }
+            }
+        } catch (Exception e) {
+            Dialogs.error("Не удалось загрузить воспоминания.", e);
+            return;
+        }
+        if (placeList.getChildren().isEmpty()) {
+            placeList.getChildren().add(new Label("Здесь пока нет воспоминаний."));
+        }
+        placePanel.setVisible(true);
+    }
+
+    private Button memoryButton(Memory m) {
+        String text = m.hasScene() ? "Сцена " + m.getSceneCode().getNumber() + ": " + m.getSceneCode().getTitle()
+                : m.getTitle();
+        Button button = new Button(text);
+        button.setMaxWidth(Double.MAX_VALUE);
+        button.setOnAction(e -> {
+            timer.stop();
+            if (m.hasScene()) {
+                SceneController.play(m.getSceneCode(), false);
+            } else {
+                openMemory(m);
+            }
+        });
+        return button;
+    }
+
+    private void openMemory(Memory m) {
+        try {
+            MemorySceneController view = App.showScreen("memory-scene.fxml");
+            view.show(m);
+        } catch (IOException e) {
+            Dialogs.error("Не удалось открыть воспоминание.", e);
+        }
+    }
+
+    @FXML
+    private void onClosePlace() {
+        placePanel.setVisible(false);
+        canvas.requestFocus();
     }
 
     /** Moves both heroes to the door of a place (on its street) and shows its name. */

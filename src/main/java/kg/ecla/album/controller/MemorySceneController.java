@@ -33,18 +33,22 @@ public class MemorySceneController {
     @FXML private Label textLabel;
     @FXML private Label titleLabel;
     @FXML private Button nextButton;
+    @FXML private Button secretButton;
+    @FXML private Button playButton;
 
     private final List<String> pages = new ArrayList<>();
     private int page;
+    private Memory memory;
 
     /** Called by the album right after this screen is opened. */
     public void show(Memory memory) {
+        this.memory = memory;
         titleLabel.setText(memory.getTitle() + " · " + memory.getHappenedOn());
         drawScene(memory);
         pages.addAll(splitIntoPages(memory.getStory()));
-        if (!memory.getSecretNote().isBlank()) {
-            pages.add("Секрет: " + memory.getSecretNote());
-        }
+        // the secret note stays hidden until "Показать секрет" is pressed
+        secretButton.setVisible(!memory.getSecretNote().isBlank());
+        playButton.setVisible(memory.hasScene());
         page = 0;
         showPage();
     }
@@ -95,10 +99,21 @@ public class MemorySceneController {
     }
 
     private void showPage() {
-        boolean secret = pages.get(page).startsWith("Секрет:");
-        speakerLabel.setText(secret ? "Уми (шёпотом)" : "Уми");
+        speakerLabel.setText("Уми");
         textLabel.setText(pages.get(page));
         nextButton.setText(page == pages.size() - 1 ? "В альбом" : "Дальше");
+    }
+
+    @FXML
+    private void onSecret() {
+        speakerLabel.setText("Уми (шёпотом)");
+        textLabel.setText("Секрет: " + memory.getSecretNote());
+        secretButton.setVisible(false);
+    }
+
+    @FXML
+    private void onPlay() {
+        SceneController.play(memory.getSceneCode(), false);
     }
 
     @FXML

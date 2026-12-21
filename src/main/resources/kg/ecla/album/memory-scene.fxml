@@ -22,7 +22,9 @@
         <padding><Insets top="10" right="16" bottom="10" left="16"/></padding>
         <Label fx:id="titleLabel" styleClass="field-label"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="Назад в альбом" styleClass="secondary" onAction="#onBack"/>
-        <Button fx:id="nextButton" text="Дальше" defaultButton="true" onAction="#onNext"/>
+        <Button text="Назад" styleClass="small" onAction="#onBack"/>
+        <Button fx:id="secretButton" text="Показать секрет" styleClass="small" onAction="#onSecret"/>
+        <Button fx:id="playButton" text="Играть сцену" styleClass="small" onAction="#onPlay"/>
+        <Button fx:id="nextButton" text="Дальше" styleClass="small" defaultButton="true" onAction="#onNext"/>
     </HBox>
 </VBox>
