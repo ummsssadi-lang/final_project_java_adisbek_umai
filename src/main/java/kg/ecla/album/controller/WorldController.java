@@ -29,9 +29,11 @@ public class WorldController {
     private static final int STREET_W = 480;
     private static final int STREET_H = 180;
     private static final int GROUND = 150;           // y of the sidewalk on the street picture
-    private static final int FRAME_W = 40;           // one frame of a sprite sheet
-    private static final int FRAME_H = 76;
-    private static final int FEET = 73;              // y of the feet inside a frame
+    private static final int HERO_SCALE = 2;         // heroes are drawn finer than the street
+    private static final int FRAME_W = 56;           // one frame of a sprite sheet
+    private static final int FRAME_H = 100;
+    private static final int FEET = 97;              // y of the feet inside a frame
+    private static final int FOLLOW_GAP = 26;        // how far behind Umi Donya walks
     private static final double SPEED = 60;          // street pixels per second
     private static final double DOOR_RANGE = 14;     // how close Umi must be to a door
 
@@ -113,7 +115,7 @@ public class WorldController {
             walkClock += dt;
         }
         // Donya walks to a spot a little behind Umi
-        double target = umiX + (umiFacesRight ? -24 : 24);
+        double target = umiX + (umiFacesRight ? -FOLLOW_GAP : FOLLOW_GAP);
         double gap = target - donyaX;
         if (Math.abs(gap) > 2) {
             donyaFacesRight = gap > 0;
@@ -161,7 +163,7 @@ public class WorldController {
         gc.drawImage(street, -camera, 0, STREET_W * SCALE, STREET_H * SCALE);
 
         boolean umiWalks = goLeft != goRight;
-        boolean donyaWalks = Math.abs(umiX + (umiFacesRight ? -24 : 24) - donyaX) > 2;
+        boolean donyaWalks = Math.abs(umiX + (umiFacesRight ? -FOLLOW_GAP : FOLLOW_GAP) - donyaX) > 2;
         int frame = 1 + (int) (walkClock * 8) % 4;      // frames 1..4 = walk, 0 = stand
         drawHero(gc, donyaSheet, donyaX, donyaFacesRight, donyaWalks ? frame : 0, camera);
         drawHero(gc, umiSheet, umiX, umiFacesRight, umiWalks ? frame : 0, camera);
@@ -177,10 +179,10 @@ public class WorldController {
 
     /** Draws one frame of a sprite sheet; a negative width mirrors it to face left. */
     private void drawHero(GraphicsContext gc, Image sheet, double x, boolean right, int frame, double camera) {
-        double w = FRAME_W * SCALE;
-        double h = FRAME_H * SCALE;
+        double w = FRAME_W * HERO_SCALE;
+        double h = FRAME_H * HERO_SCALE;
         double left = x * SCALE - w / 2 - camera;
-        double top = (GROUND - FEET) * SCALE;
+        double top = GROUND * SCALE - FEET * HERO_SCALE;
         if (right) {
             gc.drawImage(sheet, frame * FRAME_W, 0, FRAME_W, FRAME_H, left, top, w, h);
         } else {
