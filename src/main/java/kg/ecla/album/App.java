@@ -1,0 +1,47 @@
+package kg.ecla.album;
+
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+
+/**
+ * Starting point of the JavaFX application.
+ * It opens the main window and knows how to switch between screens.
+ */
+public class App extends Application {
+
+    private static Stage stage;
+
+    @Override
+    public void start(Stage primaryStage) throws IOException {
+        stage = primaryStage;
+        stage.setTitle("Альбом наших приколов");
+        stage.setMinWidth(800);
+        stage.setMinHeight(560);
+        showScreen("welcome.fxml");
+        stage.show();
+    }
+
+    /**
+     * Replaces the content of the window with another FXML screen.
+     *
+     * @param fxmlName file name inside resources/kg/ecla/album, e.g. "login.fxml"
+     */
+    public static void showScreen(String fxmlName) throws IOException {
+        FXMLLoader loader = new FXMLLoader(App.class.getResource(fxmlName));
+        Parent root = loader.load();
+        if (stage.getScene() == null) {
+            stage.setScene(new Scene(root, 900, 600));
+        } else {
+            stage.getScene().setRoot(root);
+        }
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
