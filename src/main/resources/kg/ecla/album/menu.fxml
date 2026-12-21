@@ -3,16 +3,26 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Main menu after login. -->
-<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+<!-- Main menu after login: the heroes on the left, the sections on the right. -->
+<HBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ecla.album.controller.MenuController"
-      stylesheets="@pixel.css" alignment="CENTER" spacing="18">
-    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
-    <Label fx:id="helloLabel" styleClass="title"/>
-    <Button text="Альбом моментов" prefWidth="320" onAction="#onAlbum"/>
-    <Button text="Прогулка по городу" prefWidth="320" onAction="#onWalk"/>
-    <Button text="Отчёт и рекорды" prefWidth="320" disable="true"/>
-    <Button text="Выйти" prefWidth="320" styleClass="secondary" onAction="#onLogout"/>
-</VBox>
+      stylesheets="@pixel.css" alignment="CENTER" spacing="40">
+    <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
+    <fx:include source="heroes.fxml"/>
+    <VBox alignment="CENTER_LEFT" spacing="10">
+        <Label fx:id="helloLabel" styleClass="title"/>
+        <Button text="Начать историю" prefWidth="330" onAction="#onStory"/>
+        <Button text="Все сцены" prefWidth="330" onAction="#onScenes"/>
+        <Button text="Прогулка по городу" prefWidth="330" onAction="#onWalk"/>
+        <Button text="Альбом моментов" prefWidth="330" onAction="#onAlbum"/>
+        <Button text="Отчёт и рекорды" prefWidth="330" onAction="#onReport"/>
+        <HBox spacing="10">
+            <Button text="Бэкап" prefWidth="160" styleClass="secondary" style="-fx-padding: 10 4;" onAction="#onBackup"/>
+            <Button text="Восстановить" prefWidth="160" styleClass="secondary" style="-fx-padding: 10 4;" onAction="#onRestore"/>
+        </HBox>
+        <Button text="Выйти" prefWidth="330" styleClass="secondary" onAction="#onLogout"/>
+    </VBox>
+</HBox>

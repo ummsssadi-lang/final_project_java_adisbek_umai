@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Final summary after the last scene: best score of every mini game and the friendship level. -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="kg.ecla.album.controller.SummaryController"
+      stylesheets="@pixel.css" alignment="CENTER" spacing="18">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+    <Label text="Итоги нашей истории" styleClass="title"/>
+    <GridPane fx:id="scoresGrid" hgap="30" vgap="12" alignment="CENTER" styleClass="dialog-box"/>
+    <Label fx:id="friendshipLabel" styleClass="card-title"/>
+    <Label fx:id="heartsLabel" styleClass="hearts"/>
+    <Label fx:id="verdictLabel" wrapText="true"/>
+    <HBox spacing="12" alignment="CENTER">
+        <Button text="Сыграть заново" onAction="#onAgain"/>
+        <Button text="Отчёт" styleClass="secondary" onAction="#onReport"/>
+        <Button text="В меню" styleClass="secondary" onAction="#onMenu"/>
+    </HBox>
+</VBox>
