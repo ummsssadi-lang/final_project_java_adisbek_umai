@@ -20,9 +20,9 @@ class BackupServiceTest {
     @Test
     void acceptsOnlyDbFilesWithoutQuotes() {
         assertNull(BackupService.checkPath(Path.of("album-backup.db")));
-        assertEquals("Файл должен иметь расширение .db", BackupService.checkPath(Path.of("album.txt")));
-        assertEquals("В пути к файлу не должно быть кавычек", BackupService.checkPath(Path.of("a\"b.db")));
-        assertEquals("В пути к файлу не должно быть кавычек", BackupService.checkPath(Path.of("it's.db")));
+        assertEquals("Файл должен иметь расширение .db", BackupService.checkPath("album.txt"));
+        assertEquals("В пути к файлу не должно быть кавычек", BackupService.checkPath("a\"b.db"));
+        assertEquals("В пути к файлу не должно быть кавычек", BackupService.checkPath("it's.db"));
     }
 
     @Test

@@ -30,7 +30,11 @@ public class BackupService {
      * @return a message for the user, or null if the path is fine
      */
     public static String checkPath(Path path) {
-        String text = path.toString();
+        return checkPath(path.toString());
+    }
+
+    /** The same check for a path as text (Windows can not even make a Path with a " in it). */
+    public static String checkPath(String text) {
         if (!text.toLowerCase().endsWith(".db")) {
             return "Файл должен иметь расширение .db";
         }
