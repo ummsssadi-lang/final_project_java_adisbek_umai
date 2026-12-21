@@ -12,6 +12,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import kg.ecla.album.App;
 import kg.ecla.album.game.Place;
+import kg.ecla.album.game.Street;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -19,9 +20,10 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * The night street: Umi walks left and right (arrows or A/D), Donya follows her.
- * At a door, E or Space opens the place. The street picture is 480x180 pixels
- * and is drawn 3 times bigger; the camera follows Umi.
+ * The night walk: Umi walks left and right (arrows or A/D), Donya follows her.
+ * At a door, E or Space opens the place; at the bus stop it takes the bus to
+ * the other street. A street picture is 480x180 pixels and is drawn 3 times
+ * bigger; the camera follows Umi.
  */
 public class WorldController {
 
@@ -42,7 +44,8 @@ public class WorldController {
     @FXML
     private Label hintLabel;
 
-    private Image street;
+    private Street currentStreet = Street.LYCEUM;
+    private Image streetPicture;
     private Image umiSheet;
     private Image donyaSheet;
 
@@ -63,7 +66,7 @@ public class WorldController {
 
     @FXML
     private void initialize() {
-        street = load("sprites/street.png");
+        streetPicture = load("sprites/" + currentStreet.getPicture());
         umiSheet = load("sprites/umi_walk.png");
         donyaSheet = load("sprites/donya_walk.png");
         for (int i = 0; i < 80; i++) {
@@ -133,14 +136,22 @@ public class WorldController {
             message = null;
         }
         Place near = nearPlace();
-        hintLabel.setText(near == null
-                ? "Стрелки или A/D: идти · E или пробел: войти · Esc: назад"
-                : "E: войти в «" + near.getTitle() + "»");
+        if (near != null) {
+            hintLabel.setText("E: войти в «" + near.getTitle() + "»");
+        } else if (nearBusStop()) {
+            hintLabel.setText("E: сесть на автобус");
+        } else {
+            hintLabel.setText("Стрелки или A/D: идти · E или пробел: действие · Esc: назад");
+        }
+    }
+
+    private boolean nearBusStop() {
+        return Math.abs(currentStreet.getBusStopX() - umiX) < DOOR_RANGE;
     }
 
     private Place nearPlace() {
         for (Place p : Place.values()) {
-            if (Math.abs(p.getDoorX() - umiX) < DOOR_RANGE) {
+            if (p.getStreet() == currentStreet && Math.abs(p.getDoorX() - umiX) < DOOR_RANGE) {
                 return p;
             }
         }
@@ -148,6 +159,10 @@ public class WorldController {
     }
 
     private void enterPlace() {
+        if (nearBusStop()) {
+            takeBus();
+            return;
+        }
         Place p = nearPlace();
         if (p != null) {
             message = p.getTitle() + ": истории этого места скоро появятся!";
@@ -155,12 +170,23 @@ public class WorldController {
         }
     }
 
+    /** Moves both heroes to the bus stop of the other street. */
+    private void takeBus() {
+        message = currentStreet.getBusMessage();
+        messageTime = 2.5;
+        currentStreet = currentStreet.other();
+        streetPicture = load("sprites/" + currentStreet.getPicture());
+        umiX = currentStreet.getBusStopX() + 30;
+        umiFacesRight = true;
+        donyaX = umiX - FOLLOW_GAP;
+    }
+
     private void draw() {
         GraphicsContext gc = canvas.getGraphicsContext2D();
         gc.setImageSmoothing(false);                     // keep pixels sharp
         double camera = Math.clamp(umiX * SCALE - canvas.getWidth() / 2,
                 0, STREET_W * SCALE - canvas.getWidth());
-        gc.drawImage(street, -camera, 0, STREET_W * SCALE, STREET_H * SCALE);
+        gc.drawImage(streetPicture, -camera, 0, STREET_W * SCALE, STREET_H * SCALE);
 
         boolean umiWalks = goLeft != goRight;
         boolean donyaWalks = Math.abs(umiX + (umiFacesRight ? -FOLLOW_GAP : FOLLOW_GAP) - donyaX) > 2;
