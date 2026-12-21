@@ -17,6 +17,7 @@ import javafx.util.converter.LocalDateStringConverter;
 import kg.ecla.album.App;
 import kg.ecla.album.model.Location;
 import kg.ecla.album.model.Memory;
+import kg.ecla.album.model.MemoryRules;
 import kg.ecla.album.security.Session;
 
 import java.io.IOException;
@@ -32,10 +33,6 @@ import java.util.Optional;
  */
 public class MemoryFormController {
 
-    private static final int MAX_TITLE = 60;
-    private static final int MAX_CATEGORY = 30;
-    private static final int MAX_STORY = 2000;
-    private static final int MAX_NOTE = 500;
     /** STRICT: a date like 31.02.2024 is an error, not silently changed to 29.02. */
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd.MM.uuuu").withResolverStyle(ResolverStyle.STRICT);
@@ -51,7 +48,7 @@ public class MemoryFormController {
 
     @FXML
     private void initialize() {
-        categoryBox.getItems().addAll("Общага", "Учёба", "Красота", "Игры", "Прогулки");
+        categoryBox.getItems().addAll("Общага", "Лицей", "Учёба", "Красота", "Игры", "Прогулки", "Другое");
         placeBox.getItems().addAll(Location.values());
         // dates are typed and shown as 31.12.2025 (in the database they are stored as 2025-12-31)
         datePicker.setConverter(new LocalDateStringConverter(DATE_FORMAT, DATE_FORMAT));
@@ -110,40 +107,8 @@ public class MemoryFormController {
     }
 
     private String findProblem() {
-        String title = titleField.getText().trim();
-        String category = categoryText();
-        if (title.isEmpty()) {
-            return "Введи название.";
-        }
-        if (title.length() > MAX_TITLE) {
-            return "Название: не больше " + MAX_TITLE + " символов.";
-        }
-        if (category.isEmpty()) {
-            return "Выбери или введи категорию.";
-        }
-        if (category.length() > MAX_CATEGORY) {
-            return "Категория: не больше " + MAX_CATEGORY + " символов.";
-        }
-        if (placeBox.getValue() == null) {
-            return "Выбери место.";
-        }
-        LocalDate date = readDate();
-        if (date == null) {
-            return "Дата: ДД.ММ.ГГГГ, например 05.09.2019.";
-        }
-        if (date.isAfter(LocalDate.now())) {
-            return "Дата не может быть в будущем.";
-        }
-        if (storyArea.getText().isBlank()) {
-            return "Напиши, что случилось.";
-        }
-        if (storyArea.getText().length() > MAX_STORY) {
-            return "История: не больше " + MAX_STORY + " символов.";
-        }
-        if (noteArea.getText().length() > MAX_NOTE) {
-            return "Секрет: не больше " + MAX_NOTE + " символов.";
-        }
-        return null;
+        return MemoryRules.findProblem(titleField.getText(), categoryText(), placeBox.getValue(),
+                readDate(), funnySpinner.getValue(), storyArea.getText(), noteArea.getText());
     }
 
     /** The date from the picker; typed text is read too. Returns null if it is not a real date. */
@@ -169,8 +134,10 @@ public class MemoryFormController {
 
     private Memory toMemory(Memory existing) {
         int id = existing == null ? 0 : existing.getId();
-        return new Memory(id, Session.getUser().getId(), titleField.getText().trim(), categoryText(),
+        Memory m = new Memory(id, Session.getUser().getId(), titleField.getText().trim(), categoryText(),
                 placeBox.getValue(), datePicker.getValue().toString(), funnySpinner.getValue(),
                 storyArea.getText().trim(), noteArea.getText().trim());
+        m.setSceneCode(existing == null ? null : existing.getSceneCode());
+        return m;
     }
 }
