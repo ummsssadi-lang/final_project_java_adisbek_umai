@@ -80,8 +80,34 @@ def paste_y(dst, src, dy):
         dst.alpha_composite(src.crop((0, -dy, FW, FH)), (0, 0))
 
 
+def skirt_legs(img, look, fl, bl, hip):
+    """School uniform: thin legs in dark tights, black shoes, a plaid skirt over the hips."""
+    tights = ((48, 44, 60, 255), (30, 28, 40, 255), (70, 66, 86, 255))
+    shoes = ((34, 30, 36, 255), (20, 18, 22, 255), (70, 66, 74, 255))
+    for front, dx in ((False, bl), (True, fl)):
+        x0 = 28 if front else 22
+        img.alpha_composite(part(lambda d, c: d.polygon([(x0, hip + 10), (x0 + 5, hip + 10), (x0 + 5 + dx, FEET - 3),
+                                                         (x0 + dx, FEET - 3)], fill=c), tights))
+        img.alpha_composite(part(lambda d, c: d.rounded_rectangle((x0 - 1 + dx, FEET - 4, x0 + 8 + dx, FEET), 2,
+                                                                  fill=c), shoes))
+    base, dark, red = (150, 148, 160, 255), (100, 98, 112, 255), (180, 50, 60, 255)
+    sk = part(lambda d, c: d.polygon([(17, hip - 2), (39, hip - 2), (42, hip + 16), (14, hip + 16)], fill=c),
+              (base, dark, (190, 188, 198, 255)))
+    d = ImageDraw.Draw(sk)
+    for x in range(16, 42, 6):                       # plaid: vertical and horizontal lines
+        d.line((x, hip - 1, x - 1, hip + 15), fill=dark)
+    for y in (hip + 3, hip + 9):
+        d.line((15, y, 41, y), fill=red)
+    for x in range(18, 40, 6):
+        d.line((x, hip + 2, x, hip + 14), fill=(170, 168, 178, 255))
+    img.alpha_composite(sk)
+
+
 def legs(img, look, fl, bl, hip):
     """Wide trousers: each leg widens towards the floor and swings at the bottom."""
+    if look.get("skirt"):
+        skirt_legs(img, look, fl, bl, hip)
+        return
     P = look["pants"]
     for front, dx in ((False, bl), (True, fl)):
         x0 = 27 if front else 20
@@ -270,6 +296,58 @@ DONYA = dict(hair=DONYA_HAIR, back_hair=donya_back_hair, bangs=donya_bangs,
              pants_seam=(170, 178, 196, 255))
 
 
+# ---------------------------------------------------------------- school uniforms
+RED_TOP = ((196, 34, 64, 255), (140, 20, 46, 255), (226, 76, 100, 255))
+TRIM = (250, 250, 250, 255)
+
+
+def polo_uniform():
+    """White polo with red trim on the collar and the sleeves."""
+    t = part(lambda d, c: d.polygon([(19, 37), (37, 37), (40, 41), (40, 64), (16, 64), (16, 41)], fill=c), WHITE)
+    d = ImageDraw.Draw(t)
+    d.polygon([(23, 37), (28, 41), (23, 43)], fill=WHITE[2], outline=(196, 34, 64, 255))
+    d.polygon([(33, 37), (28, 41), (33, 43)], fill=WHITE[2], outline=(196, 34, 64, 255))
+    d.line((28, 41, 28, 48), fill=WHITE[1])
+    d.rectangle((31, 46, 33, 48), fill=(196, 34, 64, 255))          # school logo
+    return t
+
+
+def polo_arm(swing, x, far):
+    colors = (WHITE[1], WHITE[1], WHITE[0]) if far else WHITE
+    a = part(lambda d, c: d.polygon([(x - 3, 39), (x + 3, 39), (x + 3 + swing, 48), (x - 2 + swing, 48)], fill=c),
+             colors)
+    ImageDraw.Draw(a).line((x - 2 + swing, 47, x + 3 + swing, 47), fill=(196, 34, 64, 255))   # red cuff
+    skin = (SKIN[1], SKIN[1], SKIN[0]) if far else SKIN
+    a.alpha_composite(part(lambda d, c: d.polygon([(x - 2 + swing, 48), (x + 2 + swing, 48), (x + 3 + swing, 60),
+                                                   (x - 1 + swing, 60)], fill=c), skin))
+    return a
+
+
+def cardigan_uniform():
+    """Red cardigan with white trim over a white shirt."""
+    t = part(lambda d, c: d.polygon([(19, 37), (37, 37), (40, 41), (40, 64), (16, 64), (16, 41)], fill=c), RED_TOP)
+    d = ImageDraw.Draw(t)
+    d.polygon([(24, 37), (32, 37), (28, 50)], fill=WHITE[0])         # shirt in the V-neck
+    d.line((24, 37, 28, 50), fill=TRIM); d.line((32, 37, 28, 50), fill=TRIM)
+    d.line((28, 50, 28, 63), fill=TRIM)
+    d.line((16, 63, 40, 63), fill=TRIM)
+    d.rectangle((31, 53, 33, 55), fill=TRIM)                          # school logo
+    return t
+
+
+def cardigan_arm(swing, x, far):
+    colors = (RED_TOP[1], RED_TOP[1], RED_TOP[0]) if far else RED_TOP
+    a = part(lambda d, c: d.polygon([(x - 3, 39), (x + 3, 39), (x + 4 + swing, 58), (x - 2 + swing, 58)], fill=c),
+             colors)
+    ImageDraw.Draw(a).line((x - 2 + swing, 57, x + 4 + swing, 57), fill=TRIM)
+    a.alpha_composite(part(lambda d, c: d.ellipse((x - 2 + swing, 57, x + 3 + swing, 62), fill=c), SKIN))
+    return a
+
+
+UMI_SCHOOL = dict(UMI, torso=polo_uniform, arm=polo_arm, skirt=True)
+DONYA_SCHOOL = dict(DONYA, torso=cardigan_uniform, arm=cardigan_arm, skirt=True)
+
+
 def sheet(look):
     s = Image.new("RGBA", (FW * len(FRAMES), FH), (0, 0, 0, 0))
     for i, f in enumerate(FRAMES):
@@ -281,7 +359,9 @@ if __name__ == "__main__":
     out = sys.argv[1]
     sheet(UMI).save(f"{out}/umi_walk.png")
     sheet(DONYA).save(f"{out}/donya_walk.png")
-    prev = Image.new("RGBA", (FW * 5, FH * 2 + 4), (30, 40, 70, 255))
-    prev.alpha_composite(Image.open(f"{out}/umi_walk.png"), (0, 0))
-    prev.alpha_composite(Image.open(f"{out}/donya_walk.png"), (0, FH + 4))
+    sheet(UMI_SCHOOL).save(f"{out}/umi_school.png")
+    sheet(DONYA_SCHOOL).save(f"{out}/donya_school.png")
+    prev = Image.new("RGBA", (FW * 5, FH * 4 + 12), (30, 40, 70, 255))
+    for i, n in enumerate(("umi_walk", "donya_walk", "umi_school", "donya_school")):
+        prev.alpha_composite(Image.open(f"{out}/{n}.png"), (0, i * (FH + 4)))
     prev.resize((prev.width * 4, prev.height * 4), Image.NEAREST).save(f"{out}/chibi_preview.png")
