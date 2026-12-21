@@ -12,13 +12,13 @@ public class Memory {
     private int userId;
     private String title;        // short name, e.g. "The burnt pizza"
     private String category;     // e.g. "School", "Trip", "Party"
-    private String place;        // where it happened: a building on the city map
+    private Location place;      // where it happened (has its own picture)
     private String happenedOn;   // date as text YYYY-MM-DD
     private int funnyLevel;      // 1..10, how funny it was
     private String story;        // what happened (encrypted in DB)
     private String secretNote;   // private note (encrypted in DB)
 
-    public Memory(int id, int userId, String title, String category, String place, String happenedOn,
+    public Memory(int id, int userId, String title, String category, Location place, String happenedOn,
                   int funnyLevel, String story, String secretNote) {
         this.id = id;
         this.userId = userId;
@@ -38,8 +38,10 @@ public class Memory {
     public void setTitle(String title) { this.title = title; }
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
-    public String getPlace() { return place; }
-    public void setPlace(String place) { this.place = place; }
+    public Location getPlace() { return place; }
+    public void setPlace(Location place) { this.place = place; }
+    /** For the TableView column "Место". */
+    public String getPlaceTitle() { return place.getTitle(); }
     public String getHappenedOn() { return happenedOn; }
     public void setHappenedOn(String happenedOn) { this.happenedOn = happenedOn; }
     public int getFunnyLevel() { return funnyLevel; }

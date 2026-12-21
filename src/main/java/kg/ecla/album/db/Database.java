@@ -57,11 +57,11 @@ public class Database {
                         user_id     INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
                         title       TEXT NOT NULL,
                         category    TEXT NOT NULL,
-                        place       TEXT NOT NULL,     -- building on the pixel city map
+                        place       TEXT NOT NULL,     -- Location name, e.g. DORM_ROOM
                         happened_on TEXT NOT NULL,     -- YYYY-MM-DD
                         funny_level INTEGER NOT NULL CHECK (funny_level BETWEEN 1 AND 10),
                         story       TEXT NOT NULL,     -- AES-GCM encrypted, Base64
-                        secret_note TEXT               -- AES-GCM encrypted, Base64
+                        secret_note TEXT NOT NULL      -- AES-GCM encrypted, Base64 (may hold "")
                     )""");
             st.execute("""
                     CREATE TABLE IF NOT EXISTS game_score (
