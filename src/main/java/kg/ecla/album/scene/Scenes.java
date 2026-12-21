@@ -15,7 +15,7 @@ public final class Scenes {
             case EXAM -> new ExamScene();
             case MAKEUP -> new MakeupScene();
             case QUIZ -> new QuizScene();
-            default -> throw new IllegalStateException("Scene not ready yet: " + code);
+            case BROWS -> new BrowsScene();
         };
     }
 }
