@@ -56,8 +56,10 @@ public class MemorySceneController {
         gc.drawImage(background, 0, -CROP_TOP * SCALE, background.getWidth() * SCALE,
                 background.getHeight() * SCALE);
         double feetY = (FLOOR - CROP_TOP) * SCALE;
-        drawStanding(gc, load("donya_walk.png"), 300, feetY);
-        drawStanding(gc, load("umi_walk.png"), 520, feetY);
+        // in the lyceum years we wore the school uniform
+        String outfit = memory.getPlace().isSchool() ? "_school.png" : "_walk.png";
+        drawStanding(gc, load("donya" + outfit), 300, feetY);
+        drawStanding(gc, load("umi" + outfit), 520, feetY);
     }
 
     /** Draws the first (standing) frame of a sprite sheet with its feet at feetY. */

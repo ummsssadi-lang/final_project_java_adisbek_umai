@@ -46,60 +46,100 @@ def window(d, x, y, w, h, night=True, moon=True):
     d.line((x, y + h // 2, x + w, y + h // 2), fill=(230, 226, 220), width=2)
 
 
-def bunk(d, x, w=58, blanket=(120, 150, 200), sleeper=None):
-    """A two-level bunk bed; sleeper = hair color of someone under the blanket."""
-    metal = (90, 96, 120)
-    d.rectangle((x, 60, x + 3, FLOOR), fill=metal)
-    d.rectangle((x + w, 60, x + w + 3, FLOOR), fill=metal)
-    for y in (88, 122):
-        d.rectangle((x, y, x + w + 3, y + 4), fill=metal)                       # frame
-        d.rectangle((x + 4, y - 8, x + w - 1, y), fill=(240, 240, 236))         # mattress
-        d.rectangle((x + 16, y - 9, x + w - 1, y - 1), fill=blanket)            # blanket
-        d.rectangle((x + 5, y - 10, x + 15, y - 5), fill=(250, 250, 250), outline=(200, 200, 210))  # pillow
+def checks(d, box, a, b, step=3):
+    """Checkered fabric (bedding, carpet): two colors in small squares."""
+    x0, y0, x1, y1 = box
+    d.rectangle(box, fill=a)
+    for y in range(y0, y1 + 1, step):
+        for x in range(x0 + ((y - y0) // step % 2) * step, x1 + 1, step * 2):
+            d.rectangle((x, y, min(x + step - 1, x1), min(y + step - 1, y1)), fill=b)
+
+
+PINK_WALL, PINK_DARK = (246, 190, 206), (226, 160, 182)
+BED_PINK, BED_PINK2 = (214, 50, 130), (236, 96, 166)
+
+
+def bunk(d, x, w=58, sleeper=None, cabinet=False):
+    """A pink two-level bunk bed like in our dorm: dark metal frame, white boards, pink checked bedding."""
+    metal = (52, 46, 56)
+    d.rectangle((x, 52, x + 2, FLOOR), fill=metal)
+    d.rectangle((x + w, 52, x + w + 2, FLOOR), fill=metal)
+    d.arc((x, 46, x + 14, 60), 180, 270, fill=metal)
+    for y in (84, 122):
+        d.rectangle((x, y, x + w + 2, y + 5), fill=(246, 240, 244))            # white board
+        d.line((x, y + 5, x + w + 2, y + 5), fill=(200, 190, 198))
+        checks(d, (x + 3, y - 9, x + w - 1, y - 1), BED_PINK, BED_PINK2)        # bedding
+        d.rectangle((x + 4, y - 11, x + 14, y - 6), fill=(250, 214, 230))       # pillow
+    if cabinet:
+        d.rectangle((x + w - 18, 56, x + w, 75), fill=(240, 170, 196), outline=metal)   # pink locker
     if sleeper:
-        d.ellipse((x + 7, 106, x + 17, 116), fill=sleeper)
-    for y in range(64, 88, 6):
-        d.line((x + w - 8, y, x + w, y), fill=metal)                            # ladder
+        d.ellipse((x + 6, 104, x + 15, 113), fill=sleeper)
 
 
 def save(img, name):
     img.save(f"{OUT}/loc_{name}.png")
 
 
+def pink_room(img, d):
+    d.rectangle((0, 0, W, FLOOR), fill=PINK_WALL)
+    d.rectangle((0, 18, W, 20), fill=PINK_DARK)
+    checks(d, (0, FLOOR + 1, W, H), (200, 176, 150), (150, 140, 160), step=4)  # checkered carpet
+
+
 def dorm_room():
-    img, d = new((60, 64, 104), (88, 70, 64))
-    planks(d, (70, 56, 52))
-    d.rectangle((0, 20, W, 24), fill=(70, 76, 120))
-    window(d, 128, 30, 44, 44)
-    for i, x in enumerate((8, 76, 186, 240)):
-        bunk(d, x, 50, blanket=[(120, 150, 200), (200, 120, 140), (130, 180, 140), (200, 170, 110)][i],
-             sleeper=(30, 24, 30))
-    # moonlight on the floor
-    d.polygon([(128, FLOOR), (172, FLOOR), (190, H), (110, H)], fill=(104, 90, 96))
-    # the open door with light from the corridor, where Abla stands
-    d.rectangle((292, 50, W, FLOOR), fill=(255, 220, 150))
+    img, d = new(PINK_WALL, (200, 176, 150))
+    pink_room(img, d)
+    window(d, 124, 26, 52, 52)
+    d.rectangle((112, 22, 124, 100), fill=(212, 40, 110)); d.rectangle((176, 22, 188, 100), fill=(212, 40, 110))
+    d.rectangle((0, 0, W, 135), fill=None)
+    # night: darken the room with a blue tint by drawing beds after a dark overlay
+    for i, x in enumerate((6, 64, 196, 252)):
+        bunk(d, x, 44, sleeper=(30, 24, 30), cabinet=i % 2 == 1)
+    d.polygon([(124, FLOOR), (176, FLOOR), (196, H), (104, H)], fill=(230, 214, 190))   # moonlight
+    d.rectangle((292, 40, W, FLOOR), fill=(255, 226, 160))                              # open door
+    night = Image.new("RGB", (W, H), (30, 34, 90))
+    img = Image.blend(img, night, 0.35)
     save(img, "dorm_room")
 
 
+def dorm_day():
+    """The same pink room in the daytime: a table with a mirror and makeup (the makeup story)."""
+    img, d = new(PINK_WALL, (200, 176, 150))
+    pink_room(img, d)
+    window(d, 124, 26, 52, 52, night=False)
+    d.rectangle((112, 22, 124, 100), fill=(212, 40, 110)); d.rectangle((176, 22, 188, 100), fill=(212, 40, 110))
+    d.polygon([(124, FLOOR), (176, FLOOR), (196, H), (104, H)], fill=(250, 226, 190))    # sunlight
+    for x in (6, 252):
+        bunk(d, x, 44, cabinet=True)
+    # table with a round mirror and makeup
+    d.rectangle((200, 104, 246, 108), fill=(246, 240, 244))
+    d.rectangle((204, 108, 207, FLOOR), fill=(200, 190, 198)); d.rectangle((239, 108, 242, FLOOR), fill=(200, 190, 198))
+    d.ellipse((210, 76, 234, 100), fill=(200, 226, 240), outline=(230, 180, 90), width=2)
+    d.rectangle((220, 100, 224, 104), fill=(230, 180, 90))
+    d.rectangle((204, 98, 206, 104), fill=(230, 60, 120)); d.rectangle((204, 96, 206, 98), fill=(255, 130, 180))
+    d.ellipse((238, 100, 245, 104), fill=(250, 150, 180))
+    save(img, "dorm_day")
+
+
 def dorm_bed():
-    img, d = new((50, 54, 92), (80, 64, 60))
-    planks(d, (64, 52, 48))
-    window(d, 20, 22, 40, 40)
-    metal = (90, 96, 120)
-    # one big lower bunk, close up
-    d.rectangle((70, 40, 76, FLOOR), fill=metal)
-    d.rectangle((270, 40, 276, FLOOR), fill=metal)
-    d.rectangle((70, 40, 276, 48), fill=metal)                     # upper bunk above
-    d.rectangle((70, 110, 276, 118), fill=metal)
-    d.rectangle((78, 96, 268, 110), fill=(240, 240, 236))
-    d.rounded_rectangle((120, 84, 268, 108), 6, fill=(150, 110, 190))   # blanket with someone under it
-    d.rounded_rectangle((140, 80, 200, 100), 8, fill=(170, 130, 210))
-    d.rectangle((80, 88, 112, 100), fill=(250, 250, 250), outline=(200, 200, 210))
-    d.ellipse((92, 78, 108, 94), fill=(30, 24, 30))                # Umi's head on the pillow
-    d.text((210, 60), "Zz", font=font, fill=(200, 200, 240))
-    # corridor light under the door
-    d.rectangle((282, 30, 296, FLOOR), fill=(70, 60, 70))
-    d.rectangle((282, FLOOR - 2, 296, FLOOR), fill=(255, 220, 150))
+    img, d = new(PINK_WALL, (200, 176, 150))
+    pink_room(img, d)
+    window(d, 16, 22, 40, 40)
+    metal = (52, 46, 56)
+    d.rectangle((70, 34, 74, FLOOR), fill=metal)
+    d.rectangle((272, 34, 276, FLOOR), fill=metal)
+    d.rectangle((70, 34, 276, 44), fill=(246, 240, 244))                          # upper bunk board
+    d.rectangle((70, 110, 276, 118), fill=(246, 240, 244))
+    checks(d, (78, 98, 268, 110), BED_PINK, BED_PINK2)
+    checks(d, (120, 84, 268, 108), BED_PINK, BED_PINK2, step=4)                    # blanket with Donya under it
+    d.rounded_rectangle((150, 78, 210, 96), 8, fill=BED_PINK2)
+    d.rectangle((80, 88, 112, 100), fill=(250, 214, 230))
+    d.ellipse((92, 78, 108, 94), fill=(30, 24, 30))
+    d.text((214, 58), "Zz", font=font, fill=(120, 80, 160))
+    d.rectangle((282, 30, 296, FLOOR), fill=(150, 110, 120))
+    d.rectangle((282, FLOOR - 2, 296, FLOOR), fill=(255, 220, 150))                # light under the door
+    night = Image.new("RGB", (W, H), (30, 34, 90))
+    img = Image.blend(img, night, 0.4)
     save(img, "dorm_bed")
 
 
@@ -145,21 +185,57 @@ def washroom():
 
 
 def classroom():
-    img, d = new((222, 214, 190), (160, 120, 90))
-    planks(d, (140, 104, 78))
-    d.rectangle((0, 100, W, FLOOR), fill=(120, 150, 130))                      # green wall panel
-    d.rectangle((60, 22, 220, 72), fill=(44, 84, 66), outline=(120, 84, 60), width=3)   # blackboard
-    d.text((96, 30), "БЧТ", font=font, fill=(240, 240, 230))
-    d.text((70, 46), "1) А Б В Г", font=font, fill=(240, 240, 230))
-    window(d, 240, 24, 46, 50, night=False)
-    for x in (10, 110, 210):                                                    # desks
-        d.rectangle((x, 104, x + 70, 108), fill=(176, 120, 76))
-        d.rectangle((x + 4, 108, x + 8, FLOOR), fill=(120, 80, 50))
-        d.rectangle((x + 62, 108, x + 66, FLOOR), fill=(120, 80, 50))
-        d.rectangle((x + 20, 100, x + 34, 104), fill=(250, 250, 250))           # exam paper
-    d.ellipse((20, 6, 34, 20), fill=(250, 250, 250), outline=INK)               # clock
-    d.line((27, 13, 27, 8), fill=INK); d.line((27, 13, 31, 13), fill=INK)
+    img, d = new((236, 236, 230), (180, 150, 120))
+    planks(d, (160, 132, 104))
+    # tall blue curtains along the back wall
+    for x in range(0, W, 8):
+        d.rectangle((x, 0, x + 7, 112), fill=(62, 110, 150))
+        d.line((x + 2, 0, x + 2, 112), fill=(84, 136, 176))
+        d.line((x + 6, 0, x + 6, 112), fill=(44, 84, 120))
+    d.rectangle((0, 0, W, 4), fill=(200, 200, 200))
+    d.rectangle((110, 10, 190, 40), fill=(44, 84, 66), outline=(150, 120, 90), width=2)   # small board
+    d.text((124, 20), "БЧТ", font=font, fill=(240, 240, 230))
+    for x in (8, 108, 208):                                                   # light wooden desks
+        d.rectangle((x, 102, x + 80, 107), fill=(226, 204, 164))
+        d.line((x, 107, x + 80, 107), fill=(180, 156, 120))
+        d.rectangle((x + 6, 107, x + 9, FLOOR), fill=(170, 170, 176))
+        d.rectangle((x + 71, 107, x + 74, FLOOR), fill=(170, 170, 176))
+        d.rectangle((x + 24, 98, x + 40, 102), fill=(255, 255, 255))         # exam paper
+        d.rounded_rectangle((x + 50, 108, x + 66, 116), 2, fill=(244, 240, 226))      # white chair seat
+        d.rectangle((x + 52, 96, x + 64, 108), fill=(244, 240, 226), outline=(210, 204, 190))
+        d.rectangle((x + 52, 116, x + 54, FLOOR), fill=(200, 196, 186))
+        d.rectangle((x + 62, 116, x + 64, FLOOR), fill=(200, 196, 186))
     save(img, "classroom")
+
+
+def foodcourt():
+    img, d = new((244, 244, 246), (226, 226, 228))
+    for x in range(0, W, 20):
+        d.line((x, FLOOR, x - 14, H), fill=(206, 206, 210))
+    d.rectangle((0, 0, W, 12), fill=(250, 250, 252))
+    for x in range(20, W, 60):                                                 # ceiling vents and lights
+        d.rectangle((x, 4, x + 18, 8), fill=(170, 174, 180))
+        d.ellipse((x + 34, 5, x + 38, 9), fill=(255, 250, 210))
+    d.rectangle((0, 40, W, 96), fill=(120, 190, 230))                          # glass wall to the outside
+    for x in range(0, W, 30):
+        d.line((x, 40, x, 96), fill=(60, 70, 90), width=2)
+    for cx in (60, 150, 240):                                                  # white columns
+        pass
+    d.rectangle((96, 14, 112, FLOOR), fill=(250, 250, 250), outline=(214, 214, 220))
+    d.rectangle((206, 14, 222, FLOOR), fill=(250, 250, 250), outline=(214, 214, 220))
+    for cx in (40, 150, 262):                                                  # white round tables, blue chairs
+        d.ellipse((cx - 22, 104, cx + 22, 112), fill=(252, 252, 252), outline=(200, 200, 206))
+        d.rectangle((cx - 2, 112, cx + 2, FLOOR), fill=(190, 190, 196))
+        for side in (-1, 1):
+            sx = cx + side * 30
+            d.rounded_rectangle((sx - 9, 96, sx + 9, 120), 4, fill=(40, 130, 220))
+            d.rectangle((sx - 7, 120, sx - 5, FLOOR), fill=(220, 220, 226))
+            d.rectangle((sx + 5, 120, sx + 7, FLOOR), fill=(220, 220, 226))
+        d.rectangle((cx - 8, 98, cx - 4, 104), fill=(230, 60, 60))             # drinks
+        d.rectangle((cx + 4, 99, cx + 8, 104), fill=(250, 200, 60))
+    for px in (8, 180, 290):                                                   # plants
+        d.polygon([(px, FLOOR), (px - 8, 112), (px, 120), (px + 8, 110), (px + 6, FLOOR)], fill=(60, 140, 80))
+    save(img, "foodcourt")
 
 
 def salon():
@@ -184,5 +260,5 @@ def salon():
 
 
 if __name__ == "__main__":
-    for draw in (dorm_room, dorm_bed, lounge, washroom, classroom, salon):
+    for draw in (dorm_room, dorm_day, dorm_bed, lounge, washroom, classroom, salon, foodcourt):
         draw()

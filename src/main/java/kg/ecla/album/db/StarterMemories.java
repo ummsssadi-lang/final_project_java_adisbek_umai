@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * Our six real stories. They are added once, when the account is created,
  * so the album is not empty on the first login. They can be edited or
- * deleted like any other memory. Dates are approximate.
+ * deleted like any other memory. Dates are approximate; what matters is the order.
  */
 public final class StarterMemories {
 
@@ -37,7 +37,7 @@ public final class StarterMemories {
                                 + "1, 2, 3, 4 или А, Б, В, Г. Иногда я не понимала, что она начертила, "
                                 + "и подсказывала неправильно.",
                         "Она списала у меня. Оценку не скажу."),
-                new Memory(0, userId, "Накрасила Доню", "Красота", Location.WASHROOM,
+                new Memory(0, userId, "Накрасила Доню", "Красота", Location.DORM_DAY,
                         "2022-04-10", 9,
                         "Я накрасила Доню. Получился очень розовый и неаккуратный макияж, но ей "
                                 + "пришлось ходить так до конца дня. Она всем говорила, что это сделала я, "
