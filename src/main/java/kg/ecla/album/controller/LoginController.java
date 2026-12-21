@@ -2,6 +2,7 @@ package kg.ecla.album.controller;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -58,25 +59,58 @@ public class LoginController {
         String username = usernameField.getText().trim();
         char[] password = passwordField.getText().toCharArray();
         passwordField.clear();
+        if (username.isEmpty() || password.length == 0) {
+            messageLabel.setText("Введи имя пользователя и пароль.");
+            return;
+        }
+        // 600 000 PBKDF2 rounds take about a second, so they run in the background
+        // and the window does not freeze
+        Task<Session.Login> check = new Task<>() {
+            @Override
+            protected Session.Login call() throws Exception {
+                try {
+                    return checkPassword(username, password);
+                } finally {
+                    Arrays.fill(password, '\0');      // wipe the password from memory
+                }
+            }
+        };
+        check.setOnSucceeded(e -> onChecked(check.getValue()));
+        check.setOnFailed(e -> {
+            loginButton.setDisable(false);
+            messageLabel.setText("Не удалось войти. Попробуй ещё раз.");
+        });
+        loginButton.setDisable(true);
+        messageLabel.setText("Проверяем...");
+        Thread thread = new Thread(check, "login-check");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    /** Runs in the background: returns the user and the AES key, or null if the name or password is wrong. */
+    private Session.Login checkPassword(String username, char[] password) throws Exception {
+        User user = userDao.findByUsername(username);
+        if (user == null || !PasswordUtil.verify(password, user.getPasswordHash())) {
+            return null;
+        }
+        // the AES key is made here, from the password, and kept only in memory
+        Crypto crypto = new Crypto(password, Base64.getDecoder().decode(user.getKeySalt()));
+        return new Session.Login(user, crypto);
+    }
+
+    /** Back on the JavaFX thread after the check. */
+    private void onChecked(Session.Login login) {
+        loginButton.setDisable(false);
+        if (login == null) {
+            onWrongPassword();
+            return;
+        }
+        GUARD.reset();
+        Session.login(login.user(), login.crypto());
         try {
-            if (username.isEmpty() || password.length == 0) {
-                messageLabel.setText("Введи имя пользователя и пароль.");
-                return;
-            }
-            User user = userDao.findByUsername(username);
-            if (user == null || !PasswordUtil.verify(password, user.getPasswordHash())) {
-                onWrongPassword();
-                return;
-            }
-            GUARD.reset();
-            // the AES key is made here, from the password, and kept only in memory
-            Crypto crypto = new Crypto(password, Base64.getDecoder().decode(user.getKeySalt()));
-            Session.login(user, crypto);
             App.showScreen("menu.fxml");
         } catch (Exception e) {
             messageLabel.setText("Не удалось войти. Попробуй ещё раз.");
-        } finally {
-            Arrays.fill(password, '\0');
         }
     }
 

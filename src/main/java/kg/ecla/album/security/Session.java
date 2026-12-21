@@ -15,6 +15,10 @@ public final class Session {
     private Session() {
     }
 
+    /** The result of a successful password check: the user and their AES key. */
+    public record Login(User user, Crypto crypto) {
+    }
+
     public static void login(User loggedIn, Crypto key) {
         user = loggedIn;
         crypto = key;
