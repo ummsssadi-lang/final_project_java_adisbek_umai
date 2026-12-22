@@ -112,6 +112,11 @@ public class SceneController implements SceneHost {
                 game.mouseReleased(e.getX(), e.getY(), e.getButton());
             }
         });
+        canvas.setOnMouseMoved(e -> {
+            if (isPlaying()) {
+                game.mouseMoved(e.getX(), e.getY());
+            }
+        });
         dialogBox.setOnMouseClicked(e -> advanceDialog());
         updateSoundButton();
         // keys go to the focused node; the canvas takes the focus so the filter above sees them

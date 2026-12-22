@@ -39,11 +39,17 @@ class QuizAndMakeupTest {
         }
         MakeupGame game = new MakeupGame(mask, new Random(3));
         assertEquals(0, game.getScore());
-        for (int i = 0; i < 400; i++) {
-            game.brush(15, 15, 3, 0xFFFF69B4);
-        }
+        game.line(15, 12, 15, 17, 1, 0xFFFF69B4);           // a thin line: 3 x 8 pixels of the face
+        assertEquals(24, game.getScore());
+        game.dab(15, 15, 7, 0xFFFF69B4);
         assertEquals(100, game.getScore());
-        game.brush(50, 50, 3, 0xFFFF69B4);                   // paint outside the face does not count more
-        assertTrue(game.getScore() <= 100);
+        game.dab(50, 50, 3, 0xFFFF69B4);                     // paint outside the face does not count more
+        assertEquals(100, game.getScore());
+        game.dab(15, 15, 7, 0);                              // the sponge wipes it off
+        assertEquals(0, game.getScore());
+        game.tintFace(0x66FF8FC0);                           // at the end Donya is all pink
+        assertEquals(100, game.getScore());
+        game.sticker(40, 40, MakeupGame.Sticker.HEART, 0xFFFF4FA3);
+        assertTrue(game.paintAt(40, 40) != 0);
     }
 }

@@ -56,4 +56,8 @@ public abstract class SceneGame {
 
     public void mouseReleased(double x, double y, MouseButton button) {
     }
+
+    /** The mouse moved without a button pressed. */
+    public void mouseMoved(double x, double y) {
+    }
 }
