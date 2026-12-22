@@ -15,6 +15,8 @@ class QuizAndMakeupTest {
         assertEquals(QuizGame.Mood.HAPPY, quiz.answer(quiz.current().correct()));
         assertEquals(QuizGame.Mood.ANGRY, quiz.answer("не то"));
         assertEquals(QuizGame.Mood.SAD, quiz.answer("снова не то"));
+        quiz.calm();
+        assertEquals(QuizGame.Mood.NONE, quiz.getMood());
     }
 
     @Test

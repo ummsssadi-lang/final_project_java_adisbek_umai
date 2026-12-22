@@ -73,6 +73,11 @@ public class QuizGame {
         return correct;
     }
 
+    /** Umi calms down (e.g. while the director scolds them): no mood is shown. */
+    public void calm() {
+        mood = Mood.NONE;
+    }
+
     public Mood getMood() {
         return mood;
     }

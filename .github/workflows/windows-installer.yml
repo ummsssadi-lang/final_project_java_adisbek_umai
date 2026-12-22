@@ -66,11 +66,11 @@ jobs:
             --icon src\main\resources\app.ico --dest portable
           Compress-Archive -Path portable\FunnyAlbum -DestinationPath dist\FunnyAlbum-1.0.0-portable.zip
 
-      - name: Keep the portable zip as a build artifact
+      - name: Keep the portable version as a build artifact (one zip to download)
         uses: actions/upload-artifact@v4
         with:
           name: FunnyAlbum-portable
-          path: dist/*.zip
+          path: portable/
 
       - name: Keep the installer as a build artifact
         uses: actions/upload-artifact@v4
