@@ -178,3 +178,31 @@ all scenes with mini games, scores in the database, report, backup, installer, d
 8. A backup test created a `Path` with a `"` in it. That works on Linux, where the AI
    ran the tests, but Windows does not allow `"` in paths, so the test crashed in the
    Windows build. Fixed: the path check takes text; all 38 tests pass on Windows.
+
+---
+
+## 2026-12-22 · Claude Code (Claude Opus 5.5) · Changes after my own play test
+
+**Purpose:** I played the game myself and asked for changes in scenes 3, 4 and 5.
+
+**Prompt (summary):** "Exam: we must sit at desks, remove the stripe on my back, write neatly with the
+mouse or a finger. Makeup: like kids' makeup games, the result pink, any liner, lipstick outside the
+lines. Quiz: it starts in the corridor, the dorm director catches us, then we film in a classroom, not
+in school uniform."
+
+**What the AI did:**
+- Exam: the girls sit at desks; a close-up of Umi's back without the grid; the digit is written free-hand
+  and then laid on the 5 x 7 grid, so it is recognized at any size.
+- Makeup: a tool tray (shadows, blush, lipstick, liner, glitter, stickers, sponge), a palette box,
+  smooth lines; at the end Donya turns pink.
+- Quiz: a dorm corridor, the director scene after question 3, the rest in a classroom, everyday clothes.
+- A portable Windows build (zip) so I can play without installing.
+
+**How I checked it:** new tests for free-hand digits and the makeup tools (40 tests pass); I played
+the three scenes again.
+
+**AI mistakes found:**
+9. The first version of the free-hand digit check put a thin "1" on the wrong column of the grid and
+   compared shapes cell by cell, so a normal hand-written "3" was read as "1". The new test with
+   hand-drawn digits showed it. Fixed: the drawing is centred on the grid and compared by distance,
+   with printed and hand-written shapes of each digit.
