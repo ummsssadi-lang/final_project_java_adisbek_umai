@@ -86,6 +86,28 @@ jobs:
           Get-Content err.txt, out.txt -ErrorAction SilentlyContinue | Select-Object -First 25 | ForEach-Object { Write-Output "::warning title=smoke-log::$_" }
           if (-not $alive) { exit 1 }
 
+      - name: Report which executables and DLLs are code-signed (Smart App Control check)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $files = @()
+          $files += Get-ChildItem portable\FunnyAlbum -Recurse -Include *.exe,*.dll
+          $files += Get-Item (Join-Path $env:JAVA_HOME 'bin\java.exe'), (Join-Path $env:JAVA_HOME 'bin\javaw.exe')
+          $files += Get-ChildItem "$env:USERPROFILE\.openjfx" -Recurse -Include *.dll -ErrorAction SilentlyContinue
+          $files += Get-ChildItem $env:TEMP -Recurse -Filter "*sqlite*.dll" -ErrorAction SilentlyContinue
+          $unsigned = @()
+          foreach ($f in $files) {
+            $sig = Get-AuthenticodeSignature $f.FullName
+            if ($sig.Status -ne 'Valid') { $unsigned += "$($f.Name) [$($sig.Status)]" }
+            else { Write-Output "$($f.Name): $($sig.SignerCertificate.Subject)" }
+          }
+          Write-Output "::warning title=signed-count::$($files.Count - $unsigned.Count) of $($files.Count) signed"
+          Write-Output "::warning title=unsigned::$($unsigned -join ', ')"
+          $j = Get-AuthenticodeSignature (Join-Path $env:JAVA_HOME 'bin\javaw.exe')
+          Write-Output "::warning title=jdk-javaw::$($j.Status) $($j.SignerCertificate.Subject)"
+          Get-ChildItem "$env:USERPROFILE\.openjfx" -Recurse -Include *.dll -ErrorAction SilentlyContinue | Select-Object -First 3 | ForEach-Object { $s = Get-AuthenticodeSignature $_.FullName; Write-Output "::warning title=javafx-dll::$($_.Name) $($s.Status) $($s.SignerCertificate.Subject)" }
+          Get-ChildItem $env:TEMP -Recurse -Filter "*sqlite*.dll" -ErrorAction SilentlyContinue | Select-Object -First 2 | ForEach-Object { $s = Get-AuthenticodeSignature $_.FullName; Write-Output "::warning title=sqlite-dll::$($_.FullName) $($s.Status) $($s.SignerCertificate.Subject)" }
+
       - name: Keep the portable version as a build artifact (one zip to download)
         uses: actions/upload-artifact@v4
         with:
