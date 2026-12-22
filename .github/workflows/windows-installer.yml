@@ -56,6 +56,22 @@ jobs:
           --win-shortcut --win-menu --win-menu-group FunnyAlbum --win-dir-chooser
           --win-upgrade-uuid b0dc05dd-0966-4726-b5de-8e28223ca5a5
 
+      - name: Build a portable version (no install, Java inside) and zip it
+        shell: pwsh
+        run: |
+          jpackage --type app-image --name FunnyAlbum --app-version 1.0.0 `
+            --vendor "Umai Adisbek" --input target\libs --main-jar album-1.0.jar `
+            --main-class kg.ecla.album.Launcher `
+            --java-options "--enable-native-access=ALL-UNNAMED" `
+            --icon src\main\resources\app.ico --dest portable
+          Compress-Archive -Path portable\FunnyAlbum -DestinationPath dist\FunnyAlbum-1.0.0-portable.zip
+
+      - name: Keep the portable zip as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FunnyAlbum-portable
+          path: dist/*.zip
+
       - name: Keep the installer as a build artifact
         uses: actions/upload-artifact@v4
         with:
@@ -67,9 +83,13 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: FunnyAlbum ${{ github.ref_name }}
-          files: dist/*.exe
+          files: |
+            dist/*.exe
+            dist/*.zip
           body: |
             Windows installer of FunnyAlbum (Java 25 + JavaFX 25 + SQLite). Java does not need to be installed.
             1. Download FunnyAlbum-1.0.0.exe and run it.
             2. Start FunnyAlbum from the desktop shortcut or the Start menu.
-            3. On the first start create an account. Data is kept in C:\Users\<name>\.funnyalbum\album.db
+            3. On the first start create an account.
+            No install wanted? Download FunnyAlbum-1.0.0-portable.zip, unzip it and run FunnyAlbum\FunnyAlbum.exe.
+            Data is kept in C:\Users\<name>\.funnyalbum\album.db
