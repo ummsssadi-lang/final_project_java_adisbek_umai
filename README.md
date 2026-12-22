@@ -17,6 +17,18 @@ Windows installer: **[Release v1.0.0](https://github.com/ummsssadi-lang/final_pr
 → `FunnyAlbum-1.0.0.exe`. Java does not need to be installed.
 User guide: [docs/FunnyAlbum-User-Guide.pdf](docs/FunnyAlbum-User-Guide.pdf).
 
+No install wanted? Download `FunnyAlbum-1.0.0-portable.zip` from the same release, extract it
+(do not run it from inside the zip) and start `FunnyAlbum\FunnyAlbum.exe`.
+
+**If Windows blocks it.** The app is not signed with a paid code-signing certificate.
+- SmartScreen ("Windows protected your PC"): click *More info* → *Run anyway*.
+- Smart App Control (Windows 11) blocks unsigned programs and DLLs and has no per-app exception.
+  Besides `FunnyAlbum.exe`, the JavaFX DLLs (`glass.dll`, `prism_d3d.dll`, `javafx_font.dll`) and the
+  SQLite driver DLL are unsigned (checked with `Get-AuthenticodeSignature` in the Windows build), so even
+  starting the jars with a signed `java.exe` would be blocked. To run the game, turn it off in
+  *Windows Security → App & browser control → Smart App Control settings → Off*; on Windows 11 with
+  updates from late October 2026 it can be turned on again there afterwards.
+
 ## Features
 
 **Account and security**
@@ -124,7 +136,7 @@ Requirements: JDK 25. Maven is not needed, the wrapper downloads it.
 ```
 mvnw.cmd clean javafx:run      (Windows)
 ./mvnw clean javafx:run        (macOS / Linux)
-mvnw.cmd test                  (38 JUnit tests)
+mvnw.cmd test                  (40 JUnit tests)
 ```
 
 ## Build the Windows installer
