@@ -66,6 +66,26 @@ jobs:
             --icon src\main\resources\app.ico --dest portable
           Compress-Archive -Path portable\FunnyAlbum -DestinationPath dist\FunnyAlbum-1.0.0-portable.zip
 
+      - name: Smoke test - start the portable game and check that it keeps running
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          Get-ChildItem portable\FunnyAlbum -Recurse -Depth 1 | Select-Object -First 30 | ForEach-Object { Write-Output $_.FullName }
+          $p = Start-Process -FilePath "portable\FunnyAlbum\FunnyAlbum.exe" -PassThru
+          Start-Sleep -Seconds 30
+          $proc = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+          $alive = $null -ne $proc
+          Write-Output "::warning title=smoke-exe::alive=$alive exit=$($p.ExitCode) window='$($proc.MainWindowTitle)'"
+          if ($alive) { Stop-Process -Id $p.Id -Force }
+          # the same jars with the JDK's java, to see any error text
+          $q = Start-Process -FilePath java -ArgumentList '--enable-native-access=ALL-UNNAMED','-cp','portable\FunnyAlbum\app\*','kg.ecla.album.Launcher' -PassThru -RedirectStandardError err.txt -RedirectStandardOutput out.txt
+          Start-Sleep -Seconds 30
+          $alive2 = -not $q.HasExited
+          Write-Output "::warning title=smoke-java::alive=$alive2 exit=$($q.ExitCode)"
+          if ($alive2) { Stop-Process -Id $q.Id -Force }
+          Get-Content err.txt, out.txt -ErrorAction SilentlyContinue | Select-Object -First 25 | ForEach-Object { Write-Output "::warning title=smoke-log::$_" }
+          if (-not $alive) { exit 1 }
+
       - name: Keep the portable version as a build artifact (one zip to download)
         uses: actions/upload-artifact@v4
         with:
