@@ -232,16 +232,3 @@ compares `lower_text(title) LIKE ?` with the lower-cased text. Still one `Prepar
 **AI mistakes found:**
 10. The search was written with plain `LIKE` and the AI did not check Russian text, so the search
     was case-sensitive for Cyrillic. Found by the AI itself while writing the video script.
-
-## 2026-12-23 · Claude Code (Claude Opus 5.5) · Silent demo video for the screencast
-
-**What I asked:** a silent screen recording of the whole demo, following my video script, so that I
-only record my voice over it.
-
-**What the AI did:** ran the real app on its own Linux machine and recorded every part: first-run
-account, wrong password and lockout, album CRUD and search, all six scenes with the rules windows,
-walk, report, the encrypted columns in DB Browser for SQLite, backup and restore, the code in VS Code
-and this log. Because of Linux, windows have no Windows frames and file dialogs look different.
-
-**What I did myself:** recorded the installation from `FunnyAlbum-1.0.0.exe` on my Windows computer
-(the AI can not run Windows), put it into the video and recorded the voice.
