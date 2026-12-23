@@ -11,6 +11,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Locale;
+
+import org.sqlite.Function;
 
 /**
  * Gives out connections to the SQLite database and creates the tables.
@@ -40,7 +43,22 @@ public class Database {
         try (Statement st = conn.createStatement()) {
             st.execute("PRAGMA foreign_keys = ON");
         }
+        addFunctions(conn);
         return conn;
+    }
+
+    /**
+     * SQLite's LIKE and lower() ignore case only for Latin letters, so "красота" would not find
+     * "Красота". This adds lower_text(x), which lower-cases any language in Java.
+     */
+    static void addFunctions(Connection conn) throws SQLException {
+        Function.create(conn, "lower_text", new Function() {
+            @Override
+            protected void xFunc() throws SQLException {
+                String value = value_text(0);
+                result(value == null ? null : value.toLowerCase(Locale.ROOT));
+            }
+        });
     }
 
     /** Creates the data folder and the tables if they do not exist yet (first run). */

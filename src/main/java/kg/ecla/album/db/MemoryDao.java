@@ -13,6 +13,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * All SQL for the memory table. story and secret_note are encrypted HERE,
@@ -44,12 +45,13 @@ public class MemoryDao {
 
     /**
      * Search by title or category. These columns are not encrypted, so SQL can search them;
-     * the encrypted story cannot be searched with LIKE.
+     * the encrypted story cannot be searched with LIKE. lower_text() makes it ignore case,
+     * also for Russian letters ("сметана" finds "Сметана").
      */
     public List<Memory> search(int userId, String text) throws SQLException, GeneralSecurityException {
         String sql = "SELECT " + COLUMNS + " FROM memory WHERE user_id = ? "
-                + "AND (title LIKE ? OR category LIKE ?) ORDER BY happened_on";
-        String pattern = "%" + text + "%";       // the % signs are added to the VALUE, not to the SQL
+                + "AND (lower_text(title) LIKE ? OR lower_text(category) LIKE ?) ORDER BY happened_on";
+        String pattern = "%" + text.toLowerCase(Locale.ROOT) + "%";       // the % signs are added to the VALUE, not to the SQL
         try (Connection conn = Database.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, userId);

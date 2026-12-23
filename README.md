@@ -47,7 +47,7 @@ No install wanted? Download `FunnyAlbum-1.0.0-portable.zip` from the same releas
   (story page by page, «Показать секрет», «Играть сцену»).
 - Table view of the same data: add, edit (double click), delete with confirmation
   (the scores of the memory are deleted too, `ON DELETE CASCADE`).
-- Live search by title or category, filter by building (Лицей / Общага / Азия Молл).
+- Live search by title or category (ignores case, also for Russian letters), filter by building (Лицей / Общага / Азия Молл).
 - Every form field is validated; errors are shown as text, never as a crash.
 - Report: top 5 funniest memories, mini game records (JOIN of `memory` and
   `game_score`), memories per place, and the «friendship level».
@@ -138,7 +138,7 @@ Requirements: JDK 25. Maven is not needed, the wrapper downloads it.
 ```
 mvnw.cmd clean javafx:run      (Windows)
 ./mvnw clean javafx:run        (macOS / Linux)
-mvnw.cmd test                  (40 JUnit tests)
+mvnw.cmd test                  (41 JUnit tests)
 ```
 
 ## Build the Windows installer

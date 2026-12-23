@@ -218,3 +218,17 @@ reopens the rules and pauses the game. Updated the user guide, README, screensho
 
 **How I checked:** read all six rules texts, opened the scenes and started the game only with OK,
 reopened «Правила» in the middle of a dialog. 40 tests pass. No new AI mistakes this time.
+
+## 2026-12-23 · Claude Code (Claude Opus 5.5) · Search ignores case
+
+**Problem found while planning the video:** searching «красота» did not find «Красота», because
+SQLite's `LIKE` ignores case only for Latin letters.
+
+**Fix:** `Database` registers a SQL function `lower_text()` that lower-cases text in Java; the search
+compares `lower_text(title) LIKE ?` with the lower-cased text. Still one `PreparedStatement`.
+
+**How I checked:** new test `SearchCaseTest` («красота», «сметана», «EXAM»); 41 tests pass.
+
+**AI mistakes found:**
+10. The search was written with plain `LIKE` and the AI did not check Russian text, so the search
+    was case-sensitive for Cyrillic. Found by the AI itself while writing the video script.
