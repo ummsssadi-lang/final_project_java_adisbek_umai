@@ -206,3 +206,19 @@ the three scenes again.
    compared shapes cell by cell, so a normal hand-written "3" was read as "1". The new test with
    hand-drawn digits showed it. Fixed: the drawing is centred on the grid and compared by distance,
    with printed and hand-written shapes of each digit.
+
+## 2026-12-23 · Claude Code (Claude Opus 5.5) · Rules window before every scene
+
+**What I asked:** a short instruction before every mini game: the player opens a scene, reads the
+rules, presses OK, and only then the game starts.
+
+**What the AI did:** added a `Briefing` record (goal, steps, points) that every scene must return,
+an overlay in `scene.fxml` with «ОК, играть!» (also Enter/Space), and a «Правила» button that
+reopens the rules and pauses the game. Updated the user guide, README, screenshots and slides.
+
+**How I checked:** opened all six scenes, read every rules text, started each game only with OK,
+reopened «Правила» in the middle of a dialog. 40 tests pass.
+
+**AI mistakes found:**
+10. The first version showed the rules but the scene loop had already called `begin()`, so the
+    dialog of scene 1 started typing under the window. Fixed: the game begins only after OK.
