@@ -31,6 +31,16 @@ public class SmetanaScene extends SceneGame {
     private double laughTime;
 
     @Override
+    public Briefing getBriefing() {
+        return new Briefing("Помочь Доне выкрутиться: Абла застала её ночью не в кровати.",
+                List.of(
+                        "Читай диалог: Space, Enter или клик по окну диалога.",
+                        "Когда появятся варианты, выбери, что ответит Доня: кликни по фразе или нажми 1, 2 или 3.",
+                        "Вспомни, что Доня сказала на самом деле. На другие фразы Абла не поверит, и можно выбрать ещё раз."),
+                "Это сюжетная сцена без очков: просто вспомни, как всё было.");
+    }
+
+    @Override
     public String getHint() {
         return "Space или клик: дальше · 1-3: выбрать фразу · Esc: пауза";
     }

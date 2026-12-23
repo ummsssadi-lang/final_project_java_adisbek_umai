@@ -34,6 +34,9 @@ public abstract class SceneGame {
 
     public abstract void draw(GraphicsContext g);
 
+    /** The instructions shown before the scene starts; the player starts it with "ОК". */
+    public abstract Briefing getBriefing();
+
     /** The keys this scene uses, shown under the canvas while the mini game runs. */
     public abstract String getHint();
 

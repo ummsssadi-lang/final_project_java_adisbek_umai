@@ -54,6 +54,8 @@ No install wanted? Download `FunnyAlbum-1.0.0-portable.zip` from the same releas
 
 **Game**
 - «Начать историю» plays the six scenes in order; «Все сцены» opens any scene.
+- Before every scene a «Правила» window shows the goal, the controls and how points are counted;
+  the scene starts only after «ОК, играть!». The «Правила» button reopens it (the game pauses).
 - Night walk: two streets (lyceum + dorm, Asia Mall); arrows/A-D to walk,
   E at a door lists the memories of that building; «⋮ → Воспоминания» jumps to a place.
 - Typed dialogs, sound on/off, Esc pauses, score in the header; every finished
@@ -63,9 +65,9 @@ No install wanted? Download `FunnyAlbum-1.0.0-portable.zip` from the same releas
 |---|---|---|
 | 1 | Девочки, есть сметана? | Pick the phrase for Abla; the room explodes with laughter |
 | 2 | Спрячь Доню | Radar reaction game: hide Donya under the blanket when Abla comes (5 rounds) |
-| 3 | Экзамен БЧТ | Draw the question number on Umi's back (5×7 grid, digit recognition), answer А–Г |
-| 4 | Накрась Доню | Paint Donya with a shaky brush; save the picture as PNG |
-| 5 | Тайный телефон Аблы | 7-question quiz about Umi; Umi is happy, angry or sad |
+| 3 | Экзамен БЧТ | The girls sit at desks; write the question number on Umi's back with the mouse or a finger (free-hand digit recognition), answer А–Г |
+| 4 | Накрась Доню | Kids' makeup game: tool tray, palette box, stickers, sponge; Donya ends up pink; save as PNG |
+| 5 | Тайный телефон Аблы | 7-question quiz about Umi filmed in the dorm corridor; the director catches them, then the classroom; Umi is happy, angry or sad |
 | 6 | Брови-брёвна и 0 ресниц | 60 s in Asia Mall: hold Shift to hide the brows, press E to scratch the eyes |
 
 **Backup and restore**

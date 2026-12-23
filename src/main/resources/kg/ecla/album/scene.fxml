@@ -21,6 +21,7 @@
             <Label fx:id="titleLabel" styleClass="card-title"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Label fx:id="scoreLabel" styleClass="score"/>
+            <Button text="Правила" styleClass="small" focusTraversable="false" onAction="#onRules"/>
             <Button fx:id="soundButton" styleClass="small" focusTraversable="false" onAction="#onSound"/>
             <Button text="В меню" styleClass="small" focusTraversable="false" onAction="#onMenu"/>
         </HBox>
@@ -28,6 +29,19 @@
     <center>
         <StackPane alignment="TOP_CENTER">
             <Canvas fx:id="canvas" width="900" height="390"/>
+            <!-- instructions of the scene: shown before it starts and with the "Правила" button -->
+            <VBox fx:id="briefingBox" styleClass="briefing" spacing="8" maxWidth="760" maxHeight="-Infinity"
+                  visible="false" managed="false">
+                <StackPane.margin><Insets top="10"/></StackPane.margin>
+                <Label fx:id="briefingTitle" styleClass="card-title"/>
+                <Label fx:id="briefingGoal" wrapText="true" styleClass="briefing-goal"/>
+                <Label text="Как играть:" styleClass="briefing-head"/>
+                <VBox fx:id="briefingSteps" spacing="4"/>
+                <Label fx:id="briefingPoints" wrapText="true" styleClass="briefing-points"/>
+                <HBox alignment="CENTER">
+                    <Button fx:id="briefingOk" text="ОК, играть!" onAction="#onBriefingOk"/>
+                </HBox>
+            </VBox>
         </StackPane>
     </center>
     <bottom>

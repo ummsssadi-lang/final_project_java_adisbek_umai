@@ -254,3 +254,26 @@
     -fx-border-color: #ffd166;
     -fx-border-width: 3;
 }
+
+/* instructions before a scene */
+.briefing {
+    -fx-background-color: rgba(27, 29, 58, 0.96);
+    -fx-border-color: #f4f1de;
+    -fx-border-width: 4;
+    -fx-padding: 14 20 14 20;
+}
+.briefing .label {
+    -fx-text-fill: #f4f1de;
+    -fx-font-size: 11px;
+    -fx-line-spacing: 3px;
+}
+.briefing .card-title {
+    -fx-text-fill: #ffd166;
+    -fx-font-size: 14px;
+}
+.briefing .briefing-head {
+    -fx-text-fill: #ffd166;
+}
+.briefing .briefing-points {
+    -fx-text-fill: #8be9b0;
+}

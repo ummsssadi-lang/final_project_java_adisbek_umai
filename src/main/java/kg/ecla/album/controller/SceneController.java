@@ -23,6 +23,7 @@ import kg.ecla.album.db.MemoryDao;
 import kg.ecla.album.model.Memory;
 import kg.ecla.album.model.SceneCode;
 import kg.ecla.album.scene.Art;
+import kg.ecla.album.scene.Briefing;
 import kg.ecla.album.scene.Line;
 import kg.ecla.album.scene.SceneGame;
 import kg.ecla.album.scene.SceneHost;
@@ -61,6 +62,12 @@ public class SceneController implements SceneHost {
     @FXML private VBox resultBox;
     @FXML private Label resultLabel;
     @FXML private HBox resultButtons;
+    @FXML private VBox briefingBox;
+    @FXML private Label briefingTitle;
+    @FXML private Label briefingGoal;
+    @FXML private VBox briefingSteps;
+    @FXML private Label briefingPoints;
+    @FXML private Button briefingOk;
 
     private SceneCode code;
     private Memory memory;
@@ -68,6 +75,8 @@ public class SceneController implements SceneHost {
     private AnimationTimer timer;
     private boolean paused;
     private boolean finished;
+    private boolean started;          // the player pressed "ОК" in the instructions
+    private boolean briefing;         // the instructions are on the screen
 
     // dialog state: the lines being shown, how many letters are visible, what comes after
     private List<Line> lines;
@@ -132,14 +141,66 @@ public class SceneController implements SceneHost {
         scoreLabel.setVisible(code.hasGame());
         game = Scenes.create(code);
         game.attach(this);
-        hintLabel.setText("Space или клик: дальше · Esc: пауза");
         startLoop();
-        game.begin();
+        showBriefing();
+    }
+
+    /** Shows the instructions of the scene; the scene starts (or goes on) with "ОК". */
+    private void showBriefing() {
+        Briefing b = game.getBriefing();
+        briefingTitle.setText("Правила: " + code.getTitle());
+        briefingGoal.setText("Цель: " + b.goal());
+        briefingSteps.getChildren().clear();
+        for (int i = 0; i < b.steps().size(); i++) {
+            Label step = new Label((i + 1) + ". " + b.steps().get(i));
+            step.setWrapText(true);
+            briefingSteps.getChildren().add(step);
+        }
+        briefingPoints.setText("Очки: " + b.points());
+        briefing = true;
+        briefingBox.setVisible(true);
+        briefingBox.setManaged(true);
+        if (!started) {
+            showOnly(null);
+        }
+        hintLabel.setText("Прочитай правила и нажми «ОК, играть!» или Enter");
+        Platform.runLater(briefingOk::requestFocus);
+    }
+
+    @FXML
+    private void onBriefingOk() {
+        if (!briefing) {
+            return;
+        }
+        briefing = false;
+        briefingBox.setVisible(false);
+        briefingBox.setManaged(false);
+        canvas.requestFocus();
+        if (!started) {
+            started = true;
+            hintLabel.setText("Space или клик: дальше · Esc: пауза");
+            game.begin();
+        } else {
+            paused = false;
+            hintLabel.setText(lines != null ? "Space или клик: дальше · Esc: пауза" : game.getHint());
+        }
+    }
+
+    @FXML
+    private void onRules() {
+        if (game == null || finished || briefing) {
+            return;
+        }
+        if (started) {
+            paused = true;
+        }
+        showBriefing();
     }
 
     /** Is the mini game itself running (no dialog, no pause, not finished)? */
     private boolean isPlaying() {
-        return game != null && lines == null && choiceHandler == null && !paused && !finished;
+        return game != null && started && !briefing && lines == null && choiceHandler == null && !paused
+                && !finished;
     }
 
     private void startLoop() {
@@ -174,6 +235,13 @@ public class SceneController implements SceneHost {
 
     private void onKeyPressed(KeyEvent e) {
         KeyCode key = e.getCode();
+        if (briefing) {
+            if (key == KeyCode.ENTER || key == KeyCode.SPACE) {
+                onBriefingOk();
+            }
+            e.consume();
+            return;
+        }
         if (key == KeyCode.ESCAPE) {
             if (!finished) {
                 paused = !paused;
@@ -214,6 +282,7 @@ public class SceneController implements SceneHost {
         lineIndex = 0;
         afterDialog = then;
         showOnly(dialogBox);
+        hintLabel.setText("Space или клик: дальше · Esc: пауза");
         choicesBox.getChildren().clear();
         showLine();
     }
