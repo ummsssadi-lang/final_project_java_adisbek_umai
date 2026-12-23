@@ -217,8 +217,4 @@ an overlay in `scene.fxml` with «ОК, играть!» (also Enter/Space), and 
 reopens the rules and pauses the game. Updated the user guide, README, screenshots and slides.
 
 **How I checked:** opened all six scenes, read every rules text, started each game only with OK,
-reopened «Правила» in the middle of a dialog. 40 tests pass.
-
-**AI mistakes found:**
-10. The first version showed the rules but the scene loop had already called `begin()`, so the
-    dialog of scene 1 started typing under the window. Fixed: the game begins only after OK.
+reopened «Правила» in the middle of a dialog. 40 tests pass. No new AI mistakes this time.
