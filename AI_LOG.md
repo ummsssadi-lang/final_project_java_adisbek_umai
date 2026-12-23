@@ -216,5 +216,5 @@ rules, presses OK, and only then the game starts.
 an overlay in `scene.fxml` with «ОК, играть!» (also Enter/Space), and a «Правила» button that
 reopens the rules and pauses the game. Updated the user guide, README, screenshots and slides.
 
-**How I checked:** opened all six scenes, read every rules text, started each game only with OK,
+**How I checked:** read all six rules texts, opened the scenes and started the game only with OK,
 reopened «Правила» in the middle of a dialog. 40 tests pass. No new AI mistakes this time.
