@@ -172,4 +172,4 @@ The installer adds a desktop shortcut and a Start-menu entry and bundles its own
 - User guide (PDF): [docs/FunnyAlbum-User-Guide.pdf](docs/FunnyAlbum-User-Guide.pdf)
 - Presentation slides (PDF): [docs/FunnyAlbum-Slides.pdf](docs/FunnyAlbum-Slides.pdf)
 - Screencast plan: [docs/screencast-plan.md](docs/screencast-plan.md)
-- Screencast video: _link added after recording_
+- Screencast video (6:54, Google Drive): [FunnyAlbum screencast](https://drive.google.com/file/d/175Mf4BjSU0O4WBLCav7Wy9LWN1a7HmWL/view?usp=sharing)
